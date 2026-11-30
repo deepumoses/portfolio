@@ -7,7 +7,6 @@ import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence, useInView } from 'framer-motion';
 import NumberFlow, { NumberFlowGroup } from '@number-flow/react';
 import {
-  Menu,
   X,
   ChevronLeft,
   ChevronRight,
@@ -23,6 +22,11 @@ import {
   BookOpen,
 } from 'lucide-react';
 import ProjectCard from './components/ArtistCard';
+import StaggeredMenu from './components/StaggeredMenu';
+import MagicBento from './components/MagicBento';
+import ProgressiveBlur from './components/ProgressiveBlur';
+import ScrollStack, { ScrollStackItem } from './components/ScrollStack';
+import TechStackIcon from './components/TechStackIcon';
 import { Project } from './types';
 
 import agenticAiImg from './src/assets/images/project_agentic_ai_1794820956429.jpg';
@@ -39,14 +43,14 @@ const PROJECTS: Project[] = [
     year: 'Nov 2022 – Present',
     image: ecommerceScaleImg,
     summary:
-      'Frontend applications and Tier-1/2 AWS microservices across 36+ countries and 22 business lines, impacting 100M+ customers.',
+      'Full-stack web applications and high-availability AWS microservices across 36+ countries and 22 business lines, impacting 100M+ customers.',
     description:
-      "Engineered global-scale frontend applications and high-availability Tier-1/2 backend services for Amazon's Concessions business. Led 20+ feature launches, legacy and strict TypeScript migrations, latency optimizations, and end-to-end telemetry for DAG-based backend workflows.",
+      "Engineered global-scale frontend applications and mission-critical AWS backend services for Amazon's Concessions business. Led 20+ feature launches, legacy and strict TypeScript migrations, latency optimizations, and end-to-end telemetry for DAG-based backend workflows.",
     stack: ['ReactJS', 'TypeScript', 'Java', 'AWS Lambda', 'DynamoDB', 'Amazon S3'],
     outcomes: [
       'Impacted 100M+ customers across 36+ countries and 22 business lines',
       'Led 20+ feature launches, legacy migrations, typestrict migrations, and latency gains',
-      'Designed Tier-1/2 services with Java, AWS Lambda, DynamoDB, S3, and end-to-end DAG telemetry',
+      'Architected mission-critical AWS services with Java, AWS Lambda, DynamoDB, S3, and end-to-end DAG telemetry',
     ],
   },
   {
@@ -121,7 +125,7 @@ interface Experience {
 const EXPERIENCE: Experience[] = [
   {
     company: 'Amazon',
-    role: 'Frontend Engineer II',
+    role: 'FullStack Engineer',
     period: 'November 2022 – Present',
     location: 'Hyderabad, India',
     highlights: [
@@ -135,7 +139,7 @@ const EXPERIENCE: Experience[] = [
       },
       {
         label: 'Backend Engineering',
-        text: 'Designed high-availability Tier-1/2 services using Java, AWS Lambda, DynamoDB, and S3 for high-volume customer service transactions and introduced end-to-end telemetry for DAG-based backend design.',
+        text: 'Designed mission-critical, high-availability AWS services using Java, AWS Lambda, DynamoDB, and S3 for high-volume customer service transactions and introduced end-to-end telemetry for DAG-based backend design.',
       },
       {
         label: 'AI Engineering & Productivity',
@@ -188,6 +192,7 @@ interface Pillar {
   title: string;
   tagline: string;
   detail: string;
+  stack: string[];
   practices: string[];
 }
 
@@ -200,6 +205,7 @@ const PILLARS: Pillar[] = [
     tagline: 'ReactJS, Next.js, TypeScript, Redux & Web Accessibility.',
     detail:
       'From translating 100+ Figma designs at Verizon to leading 20+ Amazon feature launches and typestrict migrations, every UI layer is engineered for predictable performance and inclusive accessibility.',
+    stack: ['ReactJS', 'Next.js', 'TypeScript', 'Redux', 'shadcn', 'Figma'],
     practices: [
       'ReactJS, Next.js, TypeScript, Redux, and shadcn component systems',
       'Strict web accessibility compliance, latency optimization, and CucumberJS testing',
@@ -210,12 +216,13 @@ const PILLARS: Pillar[] = [
     id: 'backend',
     index: '02',
     label: 'Backend & AWS',
-    title: 'High-availability Tier-1/2 microservices & DAG telemetry.',
+    title: 'High-availability AWS microservices & DAG telemetry.',
     tagline: 'Java, Node.js, GraphQL, AWS Lambda, DynamoDB & S3.',
     detail:
       'Beyond the browser, I design and operate resilient serverless and Java microservices powering high-volume customer service transactions across 36+ countries and 22 business lines.',
+    stack: ['Java', 'Node.js', 'GraphQL', 'AWS Lambda', 'Serverless Architecture'],
     practices: [
-      'Java, Node.js, GraphQL, and REST APIs for Tier-1/2 distributed services',
+      'Java, Node.js, GraphQL, and REST APIs for distributed AWS services',
       'Serverless AWS architecture with AWS Lambda, DynamoDB, and Amazon S3',
       'End-to-end telemetry across DAG-based backend orchestration workflows',
     ],
@@ -228,6 +235,7 @@ const PILLARS: Pillar[] = [
     tagline: 'Claude Code, Kiro, Cline & GitHub Copilot across teams.',
     detail:
       'Spearheading practical AI-assisted engineering across teams—turning written specifications into repeatable, verifiable workflows that accelerate shipping and improve on-call health.',
+    stack: ['Claude Code', 'GitHub Copilot', 'Cline', 'Git'],
     practices: [
       'Custom agent workflows and spec-driven development templates across teams',
       'Automated on-call triage, CI/CD verification, and legacy migration tooling',
@@ -276,14 +284,14 @@ const SKILL_GROUPS: SkillGroup[] = [
 ];
 
 const MARQUEE_ITEMS = [
-  'AMAZON CONCESSIONS',
-  '36+ COUNTRIES',
-  '100M+ CUSTOMERS',
-  'TIER-1/2 AWS SERVICES',
-  'VERIZON E-COMMERCE',
-  '+20% CONVERSION LIFT',
-  'REACT & TYPESCRIPT',
-  'SPEC-DRIVEN AI WORKFLOWS',
+  'Amazon Concessions',
+  '36+ Countries',
+  '100M+ Customers',
+  'Mission-Critical AWS Services',
+  'Verizon E-Commerce',
+  '+20% Conversion Lift',
+  'React & TypeScript',
+  'Spec-Driven AI Workflows',
 ];
 
 type FilterValue = 'all' | 'enterprise' | 'ai' | 'ecommerce';
@@ -296,11 +304,12 @@ const FILTER_OPTIONS: Array<{ value: FilterValue; label: string }> = [
 ];
 
 const App: React.FC = () => {
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [activeFilter, setActiveFilter] = useState<FilterValue>('all');
   const [activePillarId, setActivePillarId] = useState<string>('frontend');
   const [copiedEmail, setCopiedEmail] = useState(false);
+  const [showTopBlur, setShowTopBlur] = useState(false);
+  const [showBottomBlur, setShowBottomBlur] = useState(true);
 
   const [formData, setFormData] = useState({ name: '', email: '', message: '' });
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -332,7 +341,6 @@ const App: React.FC = () => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setSelectedProject(null);
-        setMobileMenuOpen(false);
         return;
       }
       if (!selectedProject) return;
@@ -343,8 +351,25 @@ const App: React.FC = () => {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [selectedProject]);
 
+  useEffect(() => {
+    const updateScrollBlurs = () => {
+      const scrollY = window.scrollY;
+      const viewportH = window.innerHeight;
+      const docH = document.documentElement.scrollHeight;
+      setShowTopBlur(scrollY > 36);
+      setShowBottomBlur(scrollY + viewportH < docH - 48);
+    };
+
+    updateScrollBlurs();
+    window.addEventListener('scroll', updateScrollBlurs, { passive: true });
+    window.addEventListener('resize', updateScrollBlurs, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', updateScrollBlurs);
+      window.removeEventListener('resize', updateScrollBlurs);
+    };
+  }, []);
+
   const scrollToSection = (id: string) => {
-    setMobileMenuOpen(false);
     const element = document.getElementById(id);
     if (element) {
       const headerOffset = 68;
@@ -384,71 +409,69 @@ const App: React.FC = () => {
     }, 300);
   };
 
+  const menuItems = [
+    {
+      label: 'Systems',
+      ariaLabel: 'Jump to Systems and Architecture',
+      link: '#systems',
+      onClick: () => scrollToSection('systems'),
+    },
+    {
+      label: 'Work',
+      ariaLabel: 'Jump to Selected Works',
+      link: '#work',
+      onClick: () => scrollToSection('work'),
+    },
+    {
+      label: 'Experience',
+      ariaLabel: 'Jump to Work Experience',
+      link: '#experience',
+      onClick: () => scrollToSection('experience'),
+    },
+    {
+      label: 'Skills',
+      ariaLabel: 'Jump to Skills and Education',
+      link: '#skills',
+      onClick: () => scrollToSection('skills'),
+    },
+    {
+      label: 'Contact',
+      ariaLabel: 'Jump to Contact',
+      link: '#contact',
+      onClick: () => scrollToSection('contact'),
+    },
+  ];
+
+  const socialItems = [
+    { label: 'GitHub', link: 'https://github.com/deepumoses' },
+    { label: 'CodePen', link: 'https://codepen.io/dpkmos' },
+    { label: 'Medium', link: 'https://medium.com/@dpkmos' },
+    { label: 'Email', link: 'mailto:sonicdeepak@gmail.com' },
+  ];
+
   return (
-    <div className="min-h-screen bg-white text-black selection:bg-[#D4F765] selection:text-black">
-      {/* TOP NAVIGATION: Monochrome 3-Zone Contract */}
-      <header className="sticky top-0 z-40 h-16 bg-white border-b border-[#EAEAEA]">
-        <div className="max-w-[1280px] mx-auto h-full px-6 md:px-12 flex items-center justify-between gap-8">
-          {/* Zone 1: Clean Monochrome Wordmark */}
-          <a
-            href="#top"
-            onClick={(e) => {
-              e.preventDefault();
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }}
-            className="text-[20px] fw-540 tracking-[-0.02em] text-black whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-black rounded-[4px]"
-          >
-            Deepak Moses
-          </a>
+    <div className="min-h-screen pt-16 bg-white text-black selection:bg-black selection:text-white">
+      {/* STAGGERED MENU NAVIGATION (Monochrome Duet) */}
+      <StaggeredMenu
+        position="right"
+        items={menuItems}
+        socialItems={socialItems}
+        displaySocials={true}
+        displayItemNumbering={true}
+        logoText="Deepak Moses"
+        onLogoClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+        menuButtonColor="#000000"
+        openMenuButtonColor="#000000"
+        changeMenuColorOnOpen={true}
+        colors={['#EFEFEF', '#000000']}
+        accentColor="#5E5E5E"
+        isFixed={true}
+        closeOnClickAway={true}
+      />
 
-          {/* Zone 2: 4 Single-line Nav Links */}
-          <nav
-            className="hidden md:flex items-center gap-7 text-[16px] fw-480 tracking-[-0.10px] text-black"
-            aria-label="Primary navigation"
-          >
-            {[
-              { id: 'systems', label: 'Systems' },
-              { id: 'work', label: 'Work' },
-              { id: 'experience', label: 'Experience' },
-              { id: 'skills', label: 'Skills' },
-            ].map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => scrollToSection(item.id)}
-                className="hover:underline underline-offset-4 decoration-black transition-opacity whitespace-nowrap shrink-0 cursor-pointer bg-transparent border-0 py-1 px-1"
-              >
-                {item.label}
-              </button>
-            ))}
-          </nav>
-
-          {/* Zone 3: Primary Black Pill CTA + Mobile Toggle */}
-          <div className="flex items-center gap-3 shrink-0">
-            <button
-              type="button"
-              onClick={() => scrollToSection('contact')}
-              className="hidden md:inline-flex items-center justify-center min-h-[44px] px-5 py-2.5 rounded-full bg-black text-white text-[15px] fw-480 tracking-[-0.10px] whitespace-nowrap shrink-0 transition-transform duration-150 active:scale-[0.98] cursor-pointer"
-            >
-              Get in touch
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-              aria-expanded={mobileMenuOpen}
-              className="md:hidden w-11 h-11 rounded-full bg-[#F5F5F5] text-black flex items-center justify-center cursor-pointer"
-            >
-              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-            </button>
-          </div>
-        </div>
-      </header>
-
-      {/* MARQUEE STRIP: Inverse Black Ribbon */}
+      {/* MARQUEE STRIP: Pure Black Ribbon */}
       <div
-        className="h-9 bg-black text-white overflow-hidden flex items-center border-b border-black"
+        className="h-9 bg-black text-white overflow-hidden flex items-center"
         aria-label="Engineering highlights ticker"
       >
         <div className="flex whitespace-nowrap animate-marquee will-change-transform">
@@ -457,10 +480,12 @@ const App: React.FC = () => {
               {MARQUEE_ITEMS.map((item, idx) => (
                 <span
                   key={`${dup}-${idx}`}
-                  className="inline-flex items-center gap-6 px-6 font-mono text-[12px] tracking-[0.60px] uppercase text-white"
+                  className="inline-flex items-center gap-6 px-6 text-[12px] font-medium uppercase tracking-[0.06em] text-white"
                 >
                   <span>{item}</span>
-                  <span aria-hidden="true">/</span>
+                  <span aria-hidden="true" className="text-[#5E5E5E]">
+                    /
+                  </span>
                 </span>
               ))}
             </div>
@@ -468,78 +493,30 @@ const App: React.FC = () => {
         </div>
       </div>
 
-      {/* Mobile Full-Canvas White Overlay */}
-      <AnimatePresence>
-        {mobileMenuOpen && (
-          <motion.div
-            initial={{ opacity: 0, y: -8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.18 }}
-            className="fixed inset-0 top-16 z-30 bg-white px-6 py-10 flex flex-col justify-between md:hidden border-t border-[#EAEAEA]"
-          >
-            <div className="flex flex-col gap-5">
-              {[
-                { id: 'systems', label: 'Systems & Architecture' },
-                { id: 'work', label: 'Selected Works' },
-                { id: 'experience', label: 'Work Experience' },
-                { id: 'skills', label: 'Skills & Education' },
-                { id: 'contact', label: 'Contact' },
-              ].map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => scrollToSection(item.id)}
-                  className="text-left text-[32px] fw-340 tracking-[-0.02em] text-black pb-4 border-b border-[#EAEAEA] cursor-pointer"
-                >
-                  {item.label}
-                </button>
-              ))}
-            </div>
-
-            <div className="flex flex-col gap-4 pt-6">
-              <button
-                type="button"
-                onClick={() => scrollToSection('contact')}
-                className="w-full min-h-[48px] rounded-full bg-black text-white text-[18px] fw-480 cursor-pointer"
-              >
-                Get in touch
-              </button>
-              <div className="flex items-center justify-between font-mono text-[12px] uppercase tracking-[0.6px] text-black">
-                <span>Hyderabad, India</span>
-                <a href="mailto:sonicdeepak@gmail.com" className="underline">
-                  sonicdeepak@gmail.com
-                </a>
-              </div>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
       <main id="top">
-        {/* SECTION 1: WHITE CANVAS HERO */}
-        <section className="py-16 md:py-24 bg-white">
-          <div className="max-w-[1280px] mx-auto px-6 md:px-12">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+        {/* SECTION 1: WHITE HERO BAND */}
+        <section className="py-12 md:py-20 bg-white">
+          <div className="max-w-[1200px] mx-auto px-4 md:px-8">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
               {/* Left Editorial Column */}
               <div className="lg:col-span-7">
-                <p className="font-mono text-[13px] md:text-[14px] leading-[1.3] tracking-[0.54px] uppercase text-black mb-6">
-                  FRONTEND ENGINEER II · AMAZON · HYDERABAD
+                <p className="text-[12px] font-medium uppercase tracking-[0.08em] text-[#5E5E5E] mb-4">
+                  FULLSTACK ENGINEER · AMAZON · HYDERABAD
                 </p>
 
-                <h1 className="text-[48px] sm:text-[64px] lg:text-[86px] fw-340 leading-[1.0] tracking-[-0.02em] text-black text-balance">
+                <h1 className="font-display text-[36px] sm:text-[44px] lg:text-[52px] leading-[1.23] text-black text-balance">
                   Engineering resilient systems at global scale.
                 </h1>
 
-                <p className="mt-7 text-[20px] fw-330 leading-[1.4] tracking-[-0.14px] text-black max-w-2xl">
-                  Frontend Engineer II at Amazon building Concessions web apps and Tier-1/2 AWS microservices across 36+ countries—impacting 100M+ customers while spearheading custom agents and spec-driven workflows.
+                <p className="mt-5 text-[18px] font-normal leading-[26px] text-[#5E5E5E] max-w-xl">
+                  FullStack Engineer at Amazon building Concessions web apps and mission-critical AWS microservices across 36+ countries—impacting 100M+ customers while spearheading custom agents and spec-driven workflows.
                 </p>
 
-                <div className="mt-9 flex flex-col sm:flex-row sm:items-center gap-3">
+                <div className="mt-8 flex flex-wrap items-center gap-3">
                   <button
                     type="button"
                     onClick={() => scrollToSection('work')}
-                    className="min-h-[48px] px-7 py-2.5 rounded-full bg-black text-white text-[18px] fw-480 tracking-[-0.10px] inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0 transition-transform duration-150 active:scale-[0.98] cursor-pointer"
+                    className="min-h-[48px] px-6 py-3 rounded-full bg-black hover:bg-[#282828] text-white text-[16px] font-medium leading-[20px] inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0 transition-colors cursor-pointer"
                   >
                     <span>Explore selected work</span>
                     <ArrowRight className="w-4 h-4" />
@@ -548,72 +525,49 @@ const App: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => scrollToSection('experience')}
-                    className="min-h-[48px] px-7 pt-2 pb-2.5 rounded-full bg-white border border-black text-black text-[18px] fw-480 tracking-[-0.10px] inline-flex items-center justify-center whitespace-nowrap shrink-0 transition-transform duration-150 active:scale-[0.98] cursor-pointer"
+                    className="min-h-[48px] px-6 py-3 rounded-full bg-[#EFEFEF] hover:bg-[#E2E2E2] active:bg-[#E2E2E2] text-black text-[16px] font-medium leading-[20px] inline-flex items-center justify-center whitespace-nowrap shrink-0 transition-colors cursor-pointer"
                   >
                     Work experience
                   </button>
                 </div>
               </div>
 
-              {/* Right Pastel Editorial Collage (No Coding Interface) */}
+              {/* Right Interactive MagicBento Grid (Monochrome Black & White) */}
               <div className="lg:col-span-5">
-                <div className="bg-[#F7F3E8] rounded-[24px] p-6 md:p-8 grid grid-cols-2 gap-4">
-                  <div className="bg-[#D4F765] rounded-[12px] p-5 flex flex-col justify-between min-h-[168px] -rotate-[1deg]">
-                    <span className="font-mono text-[11px] tracking-[0.6px] uppercase text-black">
-                      Amazon Concessions
-                    </span>
-                    <div>
-                      <div className="text-[28px] fw-540 leading-tight tracking-[-0.02em] text-black tabular-nums">
-                        36+ Countries
-                      </div>
-                      <p className="mt-1 text-[14px] fw-330 leading-[1.35] text-black">
-                        22 business lines at global scale
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="bg-[#D9C2FF] rounded-[12px] p-5 flex flex-col justify-between min-h-[168px] rotate-[1.2deg]">
-                    <span className="font-mono text-[11px] tracking-[0.6px] uppercase text-black">
-                      AWS Microservices
-                    </span>
-                    <div>
-                      <div className="text-[26px] fw-540 leading-tight tracking-[-0.02em] text-black">
-                        Tier-1/2 DAG
-                      </div>
-                      <p className="mt-1 text-[14px] fw-330 leading-[1.35] text-black">
-                        Java, Lambda, DynamoDB &amp; S3
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="bg-[#B8F2D6] rounded-[12px] p-5 flex flex-col justify-between min-h-[168px] rotate-[0.8deg]">
-                    <span className="font-mono text-[11px] tracking-[0.6px] uppercase text-black">
-                      Verizon Onboarding
-                    </span>
-                    <div>
-                      <div className="text-[28px] fw-540 leading-tight tracking-[-0.02em] text-black tabular-nums">
-                        100+ Designs
-                      </div>
-                      <p className="mt-1 text-[14px] fw-330 leading-[1.35] text-black">
-                        3 e-commerce apps · 5 mentees
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="bg-[#FFC6E3] rounded-[12px] p-5 flex flex-col justify-between min-h-[168px] -rotate-[1.1deg]">
-                    <span className="font-mono text-[11px] tracking-[0.6px] uppercase text-black">
-                      AI Automation
-                    </span>
-                    <div>
-                      <div className="text-[26px] fw-540 leading-tight tracking-[-0.02em] text-black">
-                        Spec-Driven
-                      </div>
-                      <p className="mt-1 text-[14px] fw-330 leading-[1.35] text-black">
-                        Custom agents &amp; on-call velocity
-                      </p>
-                    </div>
-                  </div>
-                </div>
+                <MagicBento
+                  cards={[
+                    {
+                      label: 'Amazon Concessions',
+                      title: '36+ Countries',
+                      description: '22 business lines at global scale',
+                    },
+                    {
+                      label: 'AWS Microservices',
+                      title: 'Serverless DAG',
+                      description: 'Java, Lambda, DynamoDB & S3',
+                    },
+                    {
+                      label: 'Verizon Onboarding',
+                      title: '100+ Designs',
+                      description: '3 e-commerce apps · 5 mentees',
+                    },
+                    {
+                      label: 'AI Automation',
+                      title: 'Spec-Driven',
+                      description: 'Custom agents & on-call velocity',
+                    },
+                  ]}
+                  textAutoHide={false}
+                  enableStars={true}
+                  enableSpotlight={true}
+                  enableBorderGlow={true}
+                  enableTilt={true}
+                  enableMagnetism={true}
+                  clickEffect={true}
+                  spotlightRadius={280}
+                  particleCount={10}
+                  glowColor="255, 255, 255"
+                />
               </div>
             </div>
 
@@ -621,10 +575,10 @@ const App: React.FC = () => {
             <NumberFlowGroup>
               <div
                 ref={proofRef}
-                className="mt-16 pt-10 border-t border-[#D9D9D9] grid grid-cols-2 lg:grid-cols-4 gap-8"
+                className="mt-14 pt-8 border-t border-[#EFEFEF] grid grid-cols-2 lg:grid-cols-4 gap-8"
               >
                 <div>
-                  <div className="text-[40px] md:text-[52px] fw-340 leading-[1.05] tracking-[-0.02em] text-black tabular-nums">
+                  <div className="font-display text-[36px] md:text-[44px] leading-[1.2] text-black tabular-nums">
                     <NumberFlow
                       value={isProofInView ? 100 : 0}
                       suffix="M+"
@@ -632,13 +586,13 @@ const App: React.FC = () => {
                       spinTiming={{ duration: 800, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' }}
                     />
                   </div>
-                  <p className="mt-2 font-mono text-[12px] tracking-[0.6px] uppercase text-black">
+                  <p className="mt-1.5 text-[14px] font-normal leading-[20px] text-[#5E5E5E]">
                     Customers across 36+ countries
                   </p>
                 </div>
 
                 <div>
-                  <div className="text-[40px] md:text-[52px] fw-340 leading-[1.05] tracking-[-0.02em] text-black tabular-nums">
+                  <div className="font-display text-[36px] md:text-[44px] leading-[1.2] text-black tabular-nums">
                     <NumberFlow
                       value={isProofInView ? 20 : 0}
                       suffix="+"
@@ -646,13 +600,13 @@ const App: React.FC = () => {
                       spinTiming={{ duration: 800, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' }}
                     />
                   </div>
-                  <p className="mt-2 font-mono text-[12px] tracking-[0.6px] uppercase text-black">
+                  <p className="mt-1.5 text-[14px] font-normal leading-[20px] text-[#5E5E5E]">
                     Amazon feature launches led
                   </p>
                 </div>
 
                 <div>
-                  <div className="text-[40px] md:text-[52px] fw-340 leading-[1.05] tracking-[-0.02em] text-black tabular-nums">
+                  <div className="font-display text-[36px] md:text-[44px] leading-[1.2] text-black tabular-nums">
                     <NumberFlow
                       value={isProofInView ? 20 : 0}
                       prefix="+"
@@ -661,13 +615,13 @@ const App: React.FC = () => {
                       spinTiming={{ duration: 800, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' }}
                     />
                   </div>
-                  <p className="mt-2 font-mono text-[12px] tracking-[0.6px] uppercase text-black">
+                  <p className="mt-1.5 text-[14px] font-normal leading-[20px] text-[#5E5E5E]">
                     Conversion lift across 15+ pages
                   </p>
                 </div>
 
                 <div>
-                  <div className="text-[40px] md:text-[52px] fw-340 leading-[1.05] tracking-[-0.02em] text-black tabular-nums">
+                  <div className="font-display text-[36px] md:text-[44px] leading-[1.2] text-black tabular-nums">
                     <NumberFlow
                       value={isProofInView ? 10 : 0}
                       suffix="+"
@@ -675,7 +629,7 @@ const App: React.FC = () => {
                       spinTiming={{ duration: 800, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' }}
                     />
                   </div>
-                  <p className="mt-2 font-mono text-[12px] tracking-[0.6px] uppercase text-black">
+                  <p className="mt-1.5 text-[14px] font-normal leading-[20px] text-[#5E5E5E]">
                     Years shipping production systems
                   </p>
                 </div>
@@ -684,105 +638,117 @@ const App: React.FC = () => {
           </div>
         </section>
 
-        {/* SECTION 2: LIME COLOR-BLOCK — SYSTEMS & ARCHITECTURE */}
-        <section id="systems" className="py-12 md:py-24 bg-white">
-          <div className="max-w-[1280px] mx-auto px-0 md:px-12">
-            <div className="bg-[#D4F765] rounded-none md:rounded-[24px] px-6 py-12 md:p-12 lg:p-16 text-black">
-              <div className="max-w-3xl">
-                <p className="font-mono text-[14px] md:text-[16px] leading-[1.3] tracking-[0.54px] uppercase text-black mb-4">
-                  SYSTEMS &amp; ARCHITECTURE
-                </p>
-                <h2 className="text-[36px] sm:text-[48px] lg:text-[64px] fw-340 leading-[1.1] tracking-[-0.015em] text-black text-balance">
-                  How complex systems stay fast and legible.
-                </h2>
-                <p className="mt-5 text-[20px] fw-330 leading-[1.4] tracking-[-0.14px] text-black">
-                  Select a discipline to inspect the frontend architecture, AWS microservices, and automated AI workflows behind my production engineering.
-                </p>
-              </div>
+        {/* SECTION 2: POLARITY-FLIPPED BLACK BAND — SYSTEMS & ARCHITECTURE */}
+        <section id="systems" className="py-16 md:py-24 bg-black text-white">
+          <div className="max-w-[1200px] mx-auto px-4 md:px-8">
+            <div className="max-w-2xl">
+              <p className="text-[12px] font-medium uppercase tracking-[0.08em] text-[#AFAFAF] mb-3">
+                SYSTEMS &amp; ARCHITECTURE
+              </p>
+              <h2 className="font-display text-[32px] md:text-[36px] leading-[1.22] text-white text-balance">
+                How complex systems stay fast and legible.
+              </h2>
+              <p className="mt-3 text-[16px] font-normal leading-[24px] text-[#AFAFAF]">
+                Select a discipline to inspect the frontend architecture, AWS microservices, and automated AI workflows behind my production engineering.
+              </p>
+            </div>
 
-              {/* Pill Tab Selector (Selected = Black Primary, Default = White Secondary) */}
-              <div
-                className="mt-10 flex flex-wrap items-center gap-3"
-                role="tablist"
-                aria-label="Engineering disciplines"
-              >
-                {PILLARS.map((pillar) => {
-                  const isSelected = pillar.id === activePillarId;
-                  return (
-                    <button
-                      key={pillar.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={isSelected}
-                      onClick={() => setActivePillarId(pillar.id)}
-                      className={`min-h-[44px] px-6 py-2.5 rounded-full text-[16px] fw-480 tracking-[-0.10px] whitespace-nowrap shrink-0 transition-transform duration-150 active:scale-[0.98] cursor-pointer ${
-                        isSelected
-                          ? 'bg-black text-white'
-                          : 'bg-white text-black'
-                      }`}
+            {/* Pill-Tab Toggle (36px radius) */}
+            <div
+              className="mt-8 flex flex-wrap items-center gap-3"
+              role="tablist"
+              aria-label="Engineering disciplines"
+            >
+              {PILLARS.map((pillar) => {
+                const isSelected = pillar.id === activePillarId;
+                return (
+                  <button
+                    key={pillar.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={isSelected}
+                    onClick={() => setActivePillarId(pillar.id)}
+                    className={`min-h-[44px] px-5 py-2.5 rounded-[36px] text-[16px] font-medium leading-[20px] whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                      isSelected
+                        ? 'bg-white text-black'
+                        : 'bg-[#282828] text-white hover:bg-[#3A3A3A]'
+                    }`}
+                  >
+                    {pillar.index} · {pillar.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Crisp White Content Card Inside Black Band */}
+            <div className="mt-8 bg-white text-black rounded-[16px] p-6 md:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+              <div className="lg:col-span-5">
+                <div className="text-[12px] font-medium uppercase tracking-[0.08em] text-[#5E5E5E] mb-2">
+                  DISCIPLINE {activePillar.index}
+                </div>
+                <h3 className="font-display text-[24px] leading-[32px] text-black">
+                  {activePillar.title}
+                </h3>
+                <p className="mt-3 text-[16px] font-normal leading-[24px] text-[#5E5E5E]">
+                  {activePillar.detail}
+                </p>
+                <div className="mt-6 pt-5 border-t border-[#EFEFEF] flex flex-wrap items-center gap-x-4 gap-y-2.5">
+                  {activePillar.stack.map((tech) => (
+                    <span
+                      key={tech}
+                      className="inline-flex items-center gap-2 text-[14px] font-medium text-black whitespace-nowrap"
                     >
-                      {pillar.index} · {pillar.label}
-                    </button>
-                  );
-                })}
+                      <TechStackIcon
+                        label={tech}
+                        variant="light"
+                        className="w-[18px] h-[18px] shrink-0"
+                      />
+                      <span>{tech}</span>
+                    </span>
+                  ))}
+                </div>
               </div>
 
-              {/* White Editorial Spec Panel Inside Lime Block */}
-              <div className="mt-8 bg-white rounded-[24px] p-7 md:p-10 border border-[#D9D9D9] grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-                <div className="lg:col-span-5">
-                  <div className="font-mono text-[12px] tracking-[0.6px] uppercase text-black mb-3">
-                    DISCIPLINE {activePillar.index}
-                  </div>
-                  <h3 className="text-[26px] fw-540 leading-[1.3] tracking-[-0.26px] text-black">
-                    {activePillar.title}
-                  </h3>
-                  <p className="mt-4 text-[18px] fw-320 leading-[1.45] tracking-[-0.26px] text-black">
-                    {activePillar.detail}
-                  </p>
+              <div className="lg:col-span-7 lg:pl-8 lg:border-l lg:border-[#EFEFEF]">
+                <div className="text-[12px] font-medium uppercase tracking-[0.08em] text-[#5E5E5E] mb-4">
+                  CORE ENGINEERING PRACTICES
                 </div>
-
-                <div className="lg:col-span-7 lg:pl-8 lg:border-l lg:border-[#EAEAEA]">
-                  <div className="font-mono text-[12px] tracking-[0.6px] uppercase text-black mb-5">
-                    CORE ENGINEERING PRACTICES
-                  </div>
-                  <ul className="divide-y divide-[#EAEAEA]">
-                    {activePillar.practices.map((practice, idx) => (
-                      <li
-                        key={idx}
-                        className="py-4 first:pt-0 last:pb-0 flex items-start gap-3.5 text-[18px] fw-320 leading-[1.45] tracking-[-0.26px] text-black"
-                      >
-                        <span
-                          className="w-5 h-5 rounded-full bg-white flex items-center justify-center shrink-0 mt-1"
-                          aria-hidden="true"
-                        >
-                          <Check className="w-4 h-4 text-[#0FA958]" strokeWidth={2.5} />
-                        </span>
-                        <span>{practice}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+                <ul className="divide-y divide-[#EFEFEF]">
+                  {activePillar.practices.map((practice, idx) => (
+                    <li
+                      key={idx}
+                      className="py-4 first:pt-0 last:pb-0 flex items-start gap-3 text-[16px] font-normal leading-[24px] text-black"
+                    >
+                      <Check
+                        className="w-4 h-4 text-black shrink-0 mt-1"
+                        strokeWidth={2.5}
+                        aria-hidden="true"
+                      />
+                      <span>{practice}</span>
+                    </li>
+                  ))}
+                </ul>
               </div>
             </div>
           </div>
         </section>
 
-        {/* SECTION 3: WHITE CANVAS — SELECTED WORKS TEMPLATE GRID */}
-        <section id="work" className="py-12 md:py-24 bg-white">
-          <div className="max-w-[1280px] mx-auto px-6 md:px-12">
-            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12">
+        {/* SECTION 3: WHITE BAND — SELECTED WORKS */}
+        <section id="work" className="py-16 md:py-24 bg-white">
+          <div className="max-w-[1200px] mx-auto px-4 md:px-8">
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
               <div>
-                <p className="font-mono text-[14px] leading-[1.3] tracking-[0.54px] uppercase text-black mb-3">
+                <p className="text-[12px] font-medium uppercase tracking-[0.08em] text-[#5E5E5E] mb-3">
                   SELECTED CASE STUDIES
                 </p>
-                <h2 className="text-[36px] sm:text-[48px] lg:text-[64px] fw-340 leading-[1.1] tracking-[-0.015em] text-black">
+                <h2 className="font-display text-[32px] md:text-[36px] leading-[1.22] text-black">
                   Selected works
                 </h2>
               </div>
 
-              {/* Pill Filter Controls (Black Active / White Hairline Inactive) */}
+              {/* Pill Filter Controls (Black Active / #EFEFEF Inactive) */}
               <div
-                className="flex flex-wrap items-center gap-2"
+                className="flex flex-wrap items-center gap-2.5"
                 role="group"
                 aria-label="Filter selected works by category"
               >
@@ -794,10 +760,10 @@ const App: React.FC = () => {
                       type="button"
                       onClick={() => setActiveFilter(option.value)}
                       aria-pressed={isActive}
-                      className={`min-h-[44px] px-5 py-2 rounded-full text-[15px] fw-480 tracking-[-0.10px] whitespace-nowrap shrink-0 transition-transform duration-150 active:scale-[0.98] cursor-pointer ${
+                      className={`min-h-[44px] px-4 py-2 rounded-full text-[14px] font-medium leading-[16px] whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                         isActive
                           ? 'bg-black text-white'
-                          : 'bg-white text-black border border-[#D9D9D9] hover:border-black'
+                          : 'bg-[#EFEFEF] hover:bg-[#E2E2E2] text-black'
                       }`}
                     >
                       {option.label}
@@ -807,7 +773,7 @@ const App: React.FC = () => {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8">
               {filteredProjects.map((project) => (
                 <ProjectCard
                   key={project.id}
@@ -819,190 +785,222 @@ const App: React.FC = () => {
           </div>
         </section>
 
-        {/* SECTION 4: DEEP NAVY COLOR-BLOCK — WORK EXPERIENCE */}
-        <section id="experience" className="py-12 md:py-24 bg-white">
-          <div className="max-w-[1280px] mx-auto px-0 md:px-12">
-            <div className="bg-[#141436] text-white rounded-none md:rounded-[24px] px-6 py-12 md:p-12 lg:p-16">
-              <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-14">
-                <div className="max-w-2xl">
-                  <p className="font-mono text-[14px] leading-[1.3] tracking-[0.54px] uppercase text-white mb-4">
-                    WORK EXPERIENCE
-                  </p>
-                  <h2 className="text-[36px] sm:text-[48px] lg:text-[64px] fw-340 leading-[1.1] tracking-[-0.015em] text-white text-balance">
-                    Ten years shipping products at scale.
-                  </h2>
-                </div>
-                <p className="text-[18px] fw-320 leading-[1.45] tracking-[-0.26px] text-white max-w-sm">
-                  From RBI mortgage banking portals at Infosys to global Amazon Concessions systems across 36+ countries.
+        {/* SECTION 4: POLARITY-FLIPPED BLACK BAND — WORK EXPERIENCE (ScrollStack) */}
+        <section id="experience" className="py-16 md:py-24 bg-black text-white">
+          <div className="max-w-[1200px] mx-auto px-4 md:px-8">
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12">
+              <div className="max-w-2xl">
+                <p className="text-[12px] font-medium uppercase tracking-[0.08em] text-[#AFAFAF] mb-3">
+                  WORK EXPERIENCE
                 </p>
+                <h2 className="font-display text-[32px] md:text-[36px] leading-[1.22] text-white text-balance">
+                  Ten years shipping products at scale.
+                </h2>
               </div>
+              <p className="text-[16px] font-normal leading-[24px] text-[#AFAFAF] max-w-sm">
+                From RBI mortgage banking portals at Infosys to global Amazon Concessions systems across 36+ countries.
+              </p>
+            </div>
 
-              <div className="border-b border-white/20">
-                {EXPERIENCE.map((exp) => (
-                  <div
+            <ScrollStack
+              useWindowScroll={true}
+              stackPosition={112}
+              itemDistance={80}
+              itemStackDistance={28}
+              itemScale={0.04}
+              baseScale={0.88}
+              dimAmount={0.2}
+              holdDistance={140}
+              smoothScroll={true}
+            >
+              {EXPERIENCE.map((exp, expIdx) => {
+                const cardThemes = [
+                  'bg-white text-black border border-[#E2E2E2]',
+                  'bg-[#F3F3F3] text-black border border-[#E2E2E2]',
+                  'bg-[#EFEFEF] text-black border border-[#E2E2E2]',
+                ];
+                const cardTheme = cardThemes[expIdx % cardThemes.length];
+                const indexNumber = String(expIdx + 1).padStart(2, '0');
+
+                return (
+                  <ScrollStackItem
                     key={`${exp.company}-${exp.period}`}
-                    className="py-10 border-t border-white/20 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start"
+                    itemClassName={cardTheme}
                   >
-                    <div className="lg:col-span-4">
-                      <div className="font-mono text-[12px] tracking-[0.6px] uppercase text-white tabular-nums">
-                        {exp.period}
+                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+                      <div className="lg:col-span-4">
+                        <div className="flex items-center gap-2 text-[14px] font-normal text-[#5E5E5E] tabular-nums">
+                          <span className="font-medium text-black">{indexNumber}</span>
+                          <span aria-hidden="true">·</span>
+                          <span>{exp.period}</span>
+                        </div>
+                        <h3 className="mt-3 font-display text-[32px] leading-[40px] text-black">
+                          {exp.company}
+                        </h3>
+                        <div className="mt-1 text-[18px] font-medium leading-[24px] text-black">
+                          {exp.role}
+                        </div>
+                        <div className="mt-1 text-[14px] font-normal leading-[20px] text-[#5E5E5E]">
+                          {exp.location}
+                        </div>
                       </div>
-                      <h3 className="mt-3 text-[32px] fw-540 leading-[1.15] tracking-[-0.02em] text-white">
-                        {exp.company}
-                      </h3>
-                      <div className="mt-1.5 text-[18px] fw-480 text-white">
-                        {exp.role}
-                      </div>
-                      <div className="mt-1 font-mono text-[12px] tracking-[0.6px] uppercase text-white">
-                        {exp.location}
+
+                      <div className="lg:col-span-8 lg:pl-8 lg:border-l lg:border-[#E2E2E2]">
+                        <ul className="space-y-3.5">
+                          {exp.highlights.map((item, idx) => (
+                            <li
+                              key={idx}
+                              className="flex items-start gap-3 text-[16px] font-normal leading-[24px] text-[#5E5E5E]"
+                            >
+                              <span
+                                className="w-1.5 h-1.5 rounded-full bg-black shrink-0 mt-2.5"
+                                aria-hidden="true"
+                              />
+                              <span>
+                                {item.label && (
+                                  <strong className="font-medium text-black">
+                                    {item.label}:{' '}
+                                  </strong>
+                                )}
+                                {item.text}
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
                       </div>
                     </div>
+                  </ScrollStackItem>
+                );
+              })}
+            </ScrollStack>
+          </div>
+        </section>
 
-                    <div className="lg:col-span-8">
-                      <ul className="space-y-4">
-                        {exp.highlights.map((item, idx) => (
+        {/* SECTION 5: WHITE BAND — TECHNICAL CAPABILITIES & CREDENTIALS */}
+        <section id="skills" className="py-16 md:py-24 bg-white">
+          <div className="max-w-[1200px] mx-auto px-4 md:px-8">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+              {/* Left Skills Matrix */}
+              <div className="lg:col-span-7">
+                <p className="text-[12px] font-medium uppercase tracking-[0.08em] text-[#5E5E5E] mb-3">
+                  TECHNICAL CAPABILITIES
+                </p>
+                <h2 className="font-display text-[32px] md:text-[36px] leading-[1.22] text-black text-balance">
+                  Frontend craft, AWS cloud, and agentic tooling.
+                </h2>
+
+                <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {SKILL_GROUPS.map((group) => (
+                    <div
+                      key={group.category}
+                      className="bg-[#EFEFEF] rounded-[16px] p-6"
+                    >
+                      <div className="text-[12px] font-medium uppercase tracking-[0.08em] text-[#5E5E5E] mb-4">
+                        {group.category}
+                      </div>
+                      <ul className="flex flex-wrap items-center gap-x-4 gap-y-2.5">
+                        {group.items.map((item) => (
                           <li
-                            key={idx}
-                            className="flex items-start gap-3.5 text-[18px] fw-320 leading-[1.45] tracking-[-0.26px] text-white"
+                            key={item}
+                            className="inline-flex items-center gap-2 text-[14px] font-medium leading-[20px] text-black"
                           >
-                            <span
-                              className="w-2 h-2 rounded-full bg-[#D4F765] shrink-0 mt-2.5"
-                              aria-hidden="true"
+                            <TechStackIcon
+                              label={item}
+                              variant="light"
+                              className="w-[18px] h-[18px] shrink-0"
                             />
-                            <span>
-                              {item.label && (
-                                <strong className="fw-540 text-white">
-                                  {item.label}:{' '}
-                                </strong>
-                              )}
-                              {item.text}
-                            </span>
+                            <span>{item}</span>
                           </li>
                         ))}
                       </ul>
                     </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* SECTION 5: CORAL COLOR-BLOCK — SKILLS & EDUCATION */}
-        <section id="skills" className="py-12 md:py-24 bg-white">
-          <div className="max-w-[1280px] mx-auto px-0 md:px-12">
-            <div className="bg-[#FF9D7E] text-black rounded-none md:rounded-[24px] px-6 py-12 md:p-12 lg:p-16">
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
-                {/* Left Skills Matrix */}
-                <div className="lg:col-span-7">
-                  <p className="font-mono text-[14px] leading-[1.3] tracking-[0.54px] uppercase text-black mb-4">
-                    TECHNICAL CAPABILITIES
-                  </p>
-                  <h2 className="text-[36px] sm:text-[48px] lg:text-[64px] fw-340 leading-[1.1] tracking-[-0.015em] text-black text-balance">
-                    Frontend craft, AWS cloud, and agentic tooling.
-                  </h2>
-
-                  <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    {SKILL_GROUPS.map((group) => (
-                      <div
-                        key={group.category}
-                        className="bg-white rounded-[16px] p-6 border border-[#D9D9D9]"
-                      >
-                        <div className="font-mono text-[12px] leading-tight tracking-[0.6px] uppercase text-black mb-3">
-                          {group.category}
-                        </div>
-                        <p className="text-[16px] fw-330 leading-[1.45] tracking-[-0.14px] text-black">
-                          {group.items.join(' · ')}
-                        </p>
-                      </div>
-                    ))}
-                  </div>
+                  ))}
                 </div>
+              </div>
 
-                {/* Right Education & Credentials Card */}
-                <div className="lg:col-span-5" ref={credentialsRef}>
-                  <div className="bg-white rounded-[24px] p-8 md:p-10 border border-[#D9D9D9]">
-                    <div className="text-[64px] md:text-[76px] fw-340 leading-none tracking-[-0.03em] text-black tabular-nums">
-                      <NumberFlow
-                        value={isCredentialsInView ? 10 : 0}
-                        suffix="+"
-                        transformTiming={{ duration: 800, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' }}
-                        spinTiming={{ duration: 800, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' }}
-                      />
-                    </div>
-                    <div className="mt-3 font-mono text-[12px] tracking-[0.6px] uppercase text-black">
-                      Years engineering production web systems
-                    </div>
+              {/* Right Elevated Credentials Card */}
+              <div className="lg:col-span-5" ref={credentialsRef}>
+                <div className="bg-white rounded-[16px] p-6 md:p-8 shadow-[0_4px_16px_rgba(0,0,0,0.12)] border border-[#EFEFEF]">
+                  <div className="font-display text-[52px] leading-[60px] text-black tabular-nums">
+                    <NumberFlow
+                      value={isCredentialsInView ? 10 : 0}
+                      suffix="+"
+                      transformTiming={{ duration: 800, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' }}
+                      spinTiming={{ duration: 800, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' }}
+                    />
+                  </div>
+                  <div className="mt-2 text-[14px] font-normal leading-[20px] text-[#5E5E5E]">
+                    Years engineering production web systems
+                  </div>
 
-                    <div className="my-7 h-px bg-[#EAEAEA]" />
+                  <div className="my-6 h-px bg-[#EFEFEF]" />
 
-                    <div className="space-y-6">
-                      <div>
-                        <div className="font-mono text-[12px] tracking-[0.6px] uppercase text-black">
-                          Education
-                        </div>
-                        <div className="mt-1.5 text-[20px] fw-540 text-black">
-                          B.E. Computer Science
-                        </div>
-                        <div className="text-[16px] fw-330 text-black tabular-nums">
-                          Sathyabama University, Chennai · 2012 – 2016
-                        </div>
+                  <div className="space-y-5">
+                    <div>
+                      <div className="text-[12px] font-medium uppercase tracking-[0.08em] text-[#5E5E5E]">
+                        Education
                       </div>
-
-                      <div>
-                        <div className="font-mono text-[12px] tracking-[0.6px] uppercase text-black">
-                          Current Role
-                        </div>
-                        <div className="mt-1.5 text-[20px] fw-540 text-black">
-                          Frontend Engineer II — Amazon
-                        </div>
-                        <div className="text-[16px] fw-330 text-black">
-                          Hyderabad · Concessions &amp; Tier-1/2 Services
-                        </div>
+                      <div className="mt-1 font-display text-[20px] leading-[28px] text-black">
+                        B.E. Computer Science
                       </div>
-
-                      <div>
-                        <div className="font-mono text-[12px] tracking-[0.6px] uppercase text-black">
-                          Direct Contact
-                        </div>
-                        <div className="mt-1.5 text-[16px] fw-330 text-black tabular-nums">
-                          +91 8056257970
-                        </div>
-                        <div className="text-[16px] fw-330 text-black">
-                          sonicdeepak@gmail.com
-                        </div>
+                      <div className="text-[14px] font-normal leading-[20px] text-[#5E5E5E] tabular-nums">
+                        Sathyabama University, Chennai · 2012 – 2016
                       </div>
                     </div>
 
-                    <div className="mt-8 pt-6 border-t border-[#EAEAEA] flex flex-wrap items-center gap-2.5">
-                      <a
-                        href="https://github.com/deepumoses"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="min-h-[40px] px-4 py-2 rounded-full bg-black text-white text-[14px] fw-480 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
-                      >
-                        <span>GitHub</span>
-                        <ArrowUpRight className="w-3.5 h-3.5" />
-                      </a>
-                      <a
-                        href="https://codepen.io/dpkmos"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="min-h-[40px] px-4 py-2 rounded-full bg-white border border-black text-black text-[14px] fw-480 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
-                      >
-                        <span>CodePen</span>
-                        <ArrowUpRight className="w-3.5 h-3.5" />
-                      </a>
-                      <a
-                        href="https://medium.com/@dpkmos"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="min-h-[40px] px-4 py-2 rounded-full bg-white border border-black text-black text-[14px] fw-480 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
-                      >
-                        <span>Medium</span>
-                        <ArrowUpRight className="w-3.5 h-3.5" />
-                      </a>
+                    <div>
+                      <div className="text-[12px] font-medium uppercase tracking-[0.08em] text-[#5E5E5E]">
+                        Current Role
+                      </div>
+                      <div className="mt-1 font-display text-[20px] leading-[28px] text-black">
+                        FullStack Engineer — Amazon
+                      </div>
+                      <div className="text-[14px] font-normal leading-[20px] text-[#5E5E5E]">
+                        Hyderabad · Concessions &amp; AWS Microservices
+                      </div>
                     </div>
+
+                    <div>
+                      <div className="text-[12px] font-medium uppercase tracking-[0.08em] text-[#5E5E5E]">
+                        Direct Contact
+                      </div>
+                      <div className="mt-1 text-[16px] font-medium text-black tabular-nums">
+                        +91 8056257970
+                      </div>
+                      <div className="text-[14px] font-normal text-[#5E5E5E]">
+                        sonicdeepak@gmail.com
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="mt-7 pt-6 border-t border-[#EFEFEF] flex flex-wrap items-center gap-2.5">
+                    <a
+                      href="https://github.com/deepumoses"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="min-h-[44px] px-4 py-2 rounded-full bg-black hover:bg-[#282828] text-white text-[14px] font-medium inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
+                    >
+                      <span>GitHub</span>
+                      <ArrowUpRight className="w-3.5 h-3.5" />
+                    </a>
+                    <a
+                      href="https://codepen.io/dpkmos"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="min-h-[44px] px-4 py-2 rounded-full bg-[#EFEFEF] hover:bg-[#E2E2E2] text-black text-[14px] font-medium inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
+                    >
+                      <span>CodePen</span>
+                      <ArrowUpRight className="w-3.5 h-3.5" />
+                    </a>
+                    <a
+                      href="https://medium.com/@dpkmos"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="min-h-[44px] px-4 py-2 rounded-full bg-[#EFEFEF] hover:bg-[#E2E2E2] text-black text-[14px] font-medium inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
+                    >
+                      <span>Medium</span>
+                      <ArrowUpRight className="w-3.5 h-3.5" />
+                    </a>
                   </div>
                 </div>
               </div>
@@ -1010,193 +1008,190 @@ const App: React.FC = () => {
           </div>
         </section>
 
-        {/* SECTION 6: LILAC PROMO BANNER + LIME CONTACT COLOR-BLOCK */}
-        <section id="contact" className="py-12 md:py-24 bg-white">
-          <div className="max-w-[1280px] mx-auto px-6 md:px-12">
-            {/* Lilac Inline Promo Banner with Single Magenta Promo Pill */}
-            <div className="bg-[#D9C2FF] rounded-[8px] px-6 py-4 mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
-                <span className="font-mono text-[12px] tracking-[0.6px] uppercase text-black">
+        {/* SECTION 6: SOFT GRAY BAND — MEDIUM PROMO + CONTACT FORM */}
+        <section id="contact" className="py-16 md:py-24 bg-[#F3F3F3]">
+          <div className="max-w-[1200px] mx-auto px-4 md:px-8">
+            {/* Polarity-Flipped Black Promo Card */}
+            <div className="bg-black text-white rounded-[16px] p-6 md:p-8 mb-12 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+              <div>
+                <p className="text-[12px] font-medium uppercase tracking-[0.08em] text-[#AFAFAF] mb-2">
                   WRITING ON MEDIUM
-                </span>
-                <p className="text-[16px] fw-330 leading-[1.45] text-black">
-                  Actionable field notes on frontend architecture, React systems, and AI developer workflows.
+                </p>
+                <h3 className="font-display text-[24px] leading-[32px] text-white">
+                  Field notes on frontend architecture &amp; AI workflows.
+                </h3>
+                <p className="mt-1.5 text-[16px] font-normal leading-[24px] text-[#AFAFAF]">
+                  Practical engineering write-ups on React systems, performance, and developer automation.
                 </p>
               </div>
               <a
                 href="https://medium.com/@dpkmos"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="min-h-[44px] px-5 py-2.5 rounded-full bg-[#E11D84] text-white text-[15px] fw-480 tracking-[-0.10px] inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 transition-transform duration-150 active:scale-[0.98]"
+                className="min-h-[48px] px-6 py-3 rounded-full bg-white hover:bg-[#E2E2E2] text-black text-[16px] font-medium leading-[20px] inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0 transition-colors"
               >
                 <span>Read on Medium</span>
                 <ArrowUpRight className="w-4 h-4" />
               </a>
             </div>
-          </div>
 
-          {/* Signature Lime Contact Form Color-Block */}
-          <div className="max-w-[1280px] mx-auto px-0 md:px-12">
-            <div className="bg-[#D4F765] rounded-none md:rounded-[24px] px-6 py-12 md:p-12 lg:p-16 text-black">
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
-                <div className="lg:col-span-5">
-                  <p className="font-mono text-[14px] leading-[1.3] tracking-[0.54px] uppercase text-black mb-4">
-                    GET IN TOUCH
-                  </p>
-                  <h2 className="text-[36px] sm:text-[48px] lg:text-[60px] fw-340 leading-[1.08] tracking-[-0.02em] text-black text-balance">
-                    Building with purpose? Let&rsquo;s talk.
-                  </h2>
-                  <p className="mt-5 text-[18px] fw-320 leading-[1.45] tracking-[-0.26px] text-black">
-                    Open to conversations on global-scale frontend architecture, AWS serverless services, and agentic developer workflows.
-                  </p>
+            {/* Contact Section Split */}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+              <div className="lg:col-span-5">
+                <p className="text-[12px] font-medium uppercase tracking-[0.08em] text-[#5E5E5E] mb-3">
+                  GET IN TOUCH
+                </p>
+                <h2 className="font-display text-[32px] md:text-[36px] leading-[1.22] text-black text-balance">
+                  Building with purpose? Let&rsquo;s talk.
+                </h2>
+                <p className="mt-4 text-[16px] font-normal leading-[24px] text-[#5E5E5E]">
+                  Open to conversations on global-scale frontend architecture, AWS serverless services, and agentic developer workflows.
+                </p>
 
-                  <div className="mt-8 flex flex-wrap items-center gap-3">
-                    <button
-                      type="button"
-                      onClick={handleCopyEmail}
-                      className="min-h-[44px] px-5 py-2.5 rounded-full bg-white text-black text-[15px] fw-480 tracking-[-0.10px] inline-flex items-center gap-2 whitespace-nowrap shrink-0 transition-transform duration-150 active:scale-[0.98] cursor-pointer"
-                    >
-                      {copiedEmail ? (
-                        <>
-                          <Check className="w-4 h-4 text-[#0FA958]" />
-                          <span>Copied sonicdeepak@gmail.com</span>
-                        </>
-                      ) : (
-                        <>
-                          <Copy className="w-4 h-4" />
-                          <span>Copy email address</span>
-                        </>
-                      )}
-                    </button>
-                  </div>
-
-                  <div className="mt-8 pt-6 border-t border-black/15 space-y-2.5 text-[16px] fw-330 text-black">
-                    <div className="flex items-center gap-2.5 tabular-nums">
-                      <Phone className="w-4 h-4 shrink-0" />
-                      <span>8056257970</span>
-                    </div>
-                    <div className="flex items-center gap-2.5">
-                      <Mail className="w-4 h-4 shrink-0" />
-                      <a href="mailto:sonicdeepak@gmail.com" className="hover:underline">
-                        sonicdeepak@gmail.com
-                      </a>
-                    </div>
-                    <div className="flex items-center gap-2.5">
-                      <BookOpen className="w-4 h-4 shrink-0" />
-                      <a
-                        href="https://medium.com/@dpkmos"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="hover:underline"
-                      >
-                        medium.com/@dpkmos
-                      </a>
-                    </div>
-                  </div>
+                <div className="mt-6 flex flex-wrap items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={handleCopyEmail}
+                    className="min-h-[44px] px-5 py-2.5 rounded-full bg-white hover:bg-[#E2E2E2] text-black text-[16px] font-medium leading-[20px] shadow-[0_2px_8px_rgba(0,0,0,0.08)] inline-flex items-center gap-2 whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+                  >
+                    {copiedEmail ? (
+                      <>
+                        <Check className="w-4 h-4 text-black" />
+                        <span>Copied sonicdeepak@gmail.com</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="w-4 h-4" />
+                        <span>Copy email address</span>
+                      </>
+                    )}
+                  </button>
                 </div>
 
-                {/* Contact Form Inputs on Lime Surface */}
-                <form
-                  onSubmit={handleContactSubmit}
-                  className="lg:col-span-7 bg-white rounded-[24px] p-6 md:p-10 border border-[#D9D9D9] space-y-5"
-                >
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                    <div>
-                      <label
-                        htmlFor="contact-name"
-                        className="block text-[16px] fw-480 text-black mb-2"
-                      >
-                        Name
-                      </label>
-                      <input
-                        id="contact-name"
-                        type="text"
-                        required
-                        value={formData.name}
-                        onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                        placeholder="Your name"
-                        className="w-full min-h-[48px] px-3.5 py-3 bg-white border border-[#D9D9D9] rounded-[8px] text-[18px] fw-320 text-black placeholder:text-black/45 focus:outline-none focus:ring-2 focus:ring-black focus:border-black transition-shadow"
-                      />
-                    </div>
+                <div className="mt-8 pt-6 border-t border-[#E2E2E2] space-y-3 text-[16px] font-normal text-black">
+                  <div className="flex items-center gap-3 tabular-nums">
+                    <Phone className="w-4 h-4 text-[#5E5E5E] shrink-0" />
+                    <span>8056257970</span>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <Mail className="w-4 h-4 text-[#5E5E5E] shrink-0" />
+                    <a href="mailto:sonicdeepak@gmail.com" className="hover:underline">
+                      sonicdeepak@gmail.com
+                    </a>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <BookOpen className="w-4 h-4 text-[#5E5E5E] shrink-0" />
+                    <a
+                      href="https://medium.com/@dpkmos"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="hover:underline"
+                    >
+                      medium.com/@dpkmos
+                    </a>
+                  </div>
+                </div>
+              </div>
 
-                    <div>
-                      <label
-                        htmlFor="contact-email"
-                        className="block text-[16px] fw-480 text-black mb-2"
-                      >
-                        Email
-                      </label>
-                      <input
-                        id="contact-email"
-                        type="email"
-                        required
-                        value={formData.email}
-                        onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                        placeholder="you@company.com"
-                        className="w-full min-h-[48px] px-3.5 py-3 bg-white border border-[#D9D9D9] rounded-[8px] text-[18px] fw-320 text-black placeholder:text-black/45 focus:outline-none focus:ring-2 focus:ring-black focus:border-black transition-shadow"
-                      />
-                    </div>
+              {/* Elevated Contact Form Card (Level 2 Shadow) */}
+              <form
+                onSubmit={handleContactSubmit}
+                className="lg:col-span-7 bg-white rounded-[16px] p-6 md:p-8 shadow-[0_4px_16px_rgba(0,0,0,0.16)] space-y-5"
+              >
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label
+                      htmlFor="contact-name"
+                      className="block text-[14px] font-medium text-black mb-2"
+                    >
+                      Name
+                    </label>
+                    <input
+                      id="contact-name"
+                      type="text"
+                      required
+                      value={formData.name}
+                      onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                      placeholder="Your name"
+                      className="w-full min-h-[48px] px-4 py-3 bg-[#EFEFEF] rounded-[8px] text-[16px] font-normal text-black placeholder:text-[#AFAFAF] focus:outline-none focus:ring-2 focus:ring-black transition-shadow"
+                    />
                   </div>
 
                   <div>
                     <label
-                      htmlFor="contact-message"
-                      className="block text-[16px] fw-480 text-black mb-2"
+                      htmlFor="contact-email"
+                      className="block text-[14px] font-medium text-black mb-2"
                     >
-                      Message
+                      Email
                     </label>
-                    <textarea
-                      id="contact-message"
+                    <input
+                      id="contact-email"
+                      type="email"
                       required
-                      rows={4}
-                      value={formData.message}
-                      onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                      placeholder="Share a brief note about your project or inquiry..."
-                      className="w-full p-3.5 bg-white border border-[#D9D9D9] rounded-[8px] text-[18px] fw-320 text-black placeholder:text-black/45 focus:outline-none focus:ring-2 focus:ring-black focus:border-black transition-shadow resize-none"
+                      value={formData.email}
+                      onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                      placeholder="you@company.com"
+                      className="w-full min-h-[48px] px-4 py-3 bg-[#EFEFEF] rounded-[8px] text-[16px] font-normal text-black placeholder:text-[#AFAFAF] focus:outline-none focus:ring-2 focus:ring-black transition-shadow"
                     />
                   </div>
+                </div>
 
-                  <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
-                    <button
-                      type="submit"
-                      disabled={isSubmitting}
-                      className="min-h-[48px] px-7 py-2.5 rounded-full bg-black text-white text-[18px] fw-480 tracking-[-0.10px] inline-flex items-center gap-2 transition-transform duration-150 active:scale-[0.98] disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed"
-                    >
-                      <span>{isSubmitting ? 'Preparing email…' : 'Send message'}</span>
-                      <Send className="w-4 h-4" />
-                    </button>
+                <div>
+                  <label
+                    htmlFor="contact-message"
+                    className="block text-[14px] font-medium text-black mb-2"
+                  >
+                    Message
+                  </label>
+                  <textarea
+                    id="contact-message"
+                    required
+                    rows={4}
+                    value={formData.message}
+                    onChange={(e) => setFormData({ ...formData, message: e.target.value })}
+                    placeholder="Share a brief note about your project or inquiry..."
+                    className="w-full p-4 bg-[#EFEFEF] rounded-[8px] text-[16px] font-normal text-black placeholder:text-[#AFAFAF] focus:outline-none focus:ring-2 focus:ring-black transition-shadow resize-none"
+                  />
+                </div>
 
-                    {formSubmitted && (
-                      <span className="text-[15px] fw-480 text-black">
-                        Email draft opened in your mail client.
-                      </span>
-                    )}
-                  </div>
-                </form>
-              </div>
+                <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
+                  <button
+                    type="submit"
+                    disabled={isSubmitting}
+                    className="min-h-[48px] px-6 py-3 rounded-full bg-black hover:bg-[#282828] text-white text-[16px] font-medium leading-[20px] inline-flex items-center gap-2 transition-colors disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed"
+                  >
+                    <span>{isSubmitting ? 'Preparing email…' : 'Send message'}</span>
+                    <Send className="w-4 h-4" />
+                  </button>
+
+                  {formSubmitted && (
+                    <span className="text-[14px] font-medium text-black">
+                      Email draft opened in your mail client.
+                    </span>
+                  )}
+                </div>
+              </form>
             </div>
           </div>
         </section>
       </main>
 
-      {/* SECTION 7: WHITE EDITORIAL FOOTER */}
-      <footer className="bg-white text-black border-t border-[#EAEAEA] py-20 md:py-24">
-        <div className="max-w-[1280px] mx-auto px-6 md:px-12">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 pb-14 border-b border-[#EAEAEA]">
+      {/* SECTION 7: PURE BLACK FOOTER */}
+      <footer className="bg-black text-white py-16 md:py-20">
+        <div className="max-w-[1200px] mx-auto px-4 md:px-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 pb-12 border-b border-[#282828]">
             <div>
-              <div className="text-[28px] fw-540 tracking-[-0.02em] text-black">
+              <div className="font-display text-[24px] leading-[32px] text-white">
                 Deepak Moses
               </div>
-              <p className="mt-3 text-[16px] fw-330 leading-[1.45] tracking-[-0.14px] text-black">
-                Frontend Engineer II at Amazon. Engineering global web apps, AWS microservices, and automated developer workflows.
+              <p className="mt-3 text-[14px] font-normal leading-[20px] text-[#AFAFAF]">
+                FullStack Engineer at Amazon. Engineering global web apps, AWS microservices, and automated developer workflows.
               </p>
             </div>
 
             <div>
-              <div className="font-mono text-[12px] tracking-[0.6px] uppercase text-black mb-4">
-                Navigation
-              </div>
-              <ul className="space-y-2.5 text-[16px] fw-330">
+              <div className="text-[16px] font-medium text-white mb-4">Navigation</div>
+              <ul className="space-y-2.5 text-[14px] font-normal text-[#AFAFAF]">
                 {[
                   { id: 'systems', label: 'Systems & Architecture' },
                   { id: 'work', label: 'Selected Works' },
@@ -1207,7 +1202,7 @@ const App: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => scrollToSection(link.id)}
-                      className="hover:underline underline-offset-4 cursor-pointer bg-transparent border-0 p-0 text-left text-black"
+                      className="hover:text-white transition-colors cursor-pointer bg-transparent border-0 p-0 text-left"
                     >
                       {link.label}
                     </button>
@@ -1217,16 +1212,14 @@ const App: React.FC = () => {
             </div>
 
             <div>
-              <div className="font-mono text-[12px] tracking-[0.6px] uppercase text-black mb-4">
-                Selected Work
-              </div>
-              <ul className="space-y-2.5 text-[16px] fw-330">
+              <div className="text-[16px] font-medium text-white mb-4">Selected Work</div>
+              <ul className="space-y-2.5 text-[14px] font-normal text-[#AFAFAF]">
                 {PROJECTS.map((project) => (
                   <li key={project.id}>
                     <button
                       type="button"
                       onClick={() => setSelectedProject(project)}
-                      className="hover:underline underline-offset-4 cursor-pointer bg-transparent border-0 p-0 text-left text-black"
+                      className="hover:text-white transition-colors cursor-pointer bg-transparent border-0 p-0 text-left"
                     >
                       {project.title}
                     </button>
@@ -1236,16 +1229,14 @@ const App: React.FC = () => {
             </div>
 
             <div>
-              <div className="font-mono text-[12px] tracking-[0.6px] uppercase text-black mb-4">
-                Connect
-              </div>
-              <ul className="space-y-2.5 text-[16px] fw-330">
+              <div className="text-[16px] font-medium text-white mb-4">Connect</div>
+              <ul className="space-y-2.5 text-[14px] font-normal text-[#AFAFAF]">
                 <li>
                   <a
                     href="https://github.com/deepumoses"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 hover:underline underline-offset-4"
+                    className="inline-flex items-center gap-2 hover:text-white transition-colors"
                   >
                     <Github className="w-4 h-4" />
                     <span>github.com/deepumoses</span>
@@ -1256,7 +1247,7 @@ const App: React.FC = () => {
                     href="https://codepen.io/dpkmos"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 hover:underline underline-offset-4"
+                    className="inline-flex items-center gap-2 hover:text-white transition-colors"
                   >
                     <Code2 className="w-4 h-4" />
                     <span>codepen.io/dpkmos</span>
@@ -1267,7 +1258,7 @@ const App: React.FC = () => {
                     href="https://medium.com/@dpkmos"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 hover:underline underline-offset-4"
+                    className="inline-flex items-center gap-2 hover:text-white transition-colors"
                   >
                     <BookOpen className="w-4 h-4" />
                     <span>medium.com/@dpkmos</span>
@@ -1276,7 +1267,7 @@ const App: React.FC = () => {
                 <li>
                   <a
                     href="mailto:sonicdeepak@gmail.com"
-                    className="inline-flex items-center gap-2 hover:underline underline-offset-4"
+                    className="inline-flex items-center gap-2 hover:text-white transition-colors"
                   >
                     <Mail className="w-4 h-4" />
                     <span>sonicdeepak@gmail.com</span>
@@ -1290,7 +1281,7 @@ const App: React.FC = () => {
             </div>
           </div>
 
-          <div className="pt-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 font-mono text-[12px] tracking-[0.6px] uppercase text-black">
+          <div className="pt-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-[12px] font-normal text-[#AFAFAF]">
             <span>&copy; 2026 Deepak Moses. All rights reserved.</span>
             <span>Hyderabad, India</span>
           </div>
@@ -1306,7 +1297,7 @@ const App: React.FC = () => {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.18 }}
             onClick={() => setSelectedProject(null)}
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 md:p-6 bg-black/60"
+            className="fixed inset-0 z-[60] flex items-center justify-center p-4 md:p-6 bg-black/60"
             role="dialog"
             aria-modal="true"
             aria-labelledby="case-study-title"
@@ -1317,13 +1308,13 @@ const App: React.FC = () => {
               exit={{ opacity: 0, y: 14, scale: 0.98 }}
               transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
               onClick={(e) => e.stopPropagation()}
-              className="relative w-full max-w-4xl max-h-[90vh] overflow-y-auto bg-white rounded-[24px] shadow-[0_24px_64px_rgba(0,0,0,0.22)]"
+              className="relative w-full max-w-4xl max-h-[90vh] overflow-y-auto bg-white rounded-[16px] shadow-[0_4px_16px_rgba(0,0,0,0.16)]"
             >
               {/* Modal Top Bar */}
-              <div className="sticky top-0 z-10 flex items-center justify-between px-6 py-4 bg-white border-b border-[#EAEAEA]">
-                <div className="flex items-center gap-2 font-mono text-[12px] tracking-[0.6px] uppercase text-black tabular-nums">
+              <div className="sticky top-0 z-10 flex items-center justify-between px-6 py-4 bg-white border-b border-[#EFEFEF]">
+                <div className="flex items-center gap-2 text-[14px] font-normal text-[#5E5E5E] tabular-nums">
                   <span>{selectedProject.category}</span>
-                  <span aria-hidden="true">/</span>
+                  <span aria-hidden="true">·</span>
                   <span>{selectedProject.year}</span>
                 </div>
 
@@ -1332,7 +1323,7 @@ const App: React.FC = () => {
                     type="button"
                     onClick={() => navigateProject('prev')}
                     aria-label="Previous case study"
-                    className="w-10 h-10 rounded-full bg-[#F5F5F5] hover:bg-black hover:text-white text-black flex items-center justify-center transition-colors cursor-pointer"
+                    className="w-10 h-10 rounded-full bg-[#EFEFEF] hover:bg-[#E2E2E2] text-black flex items-center justify-center transition-colors cursor-pointer"
                   >
                     <ChevronLeft className="w-4 h-4" />
                   </button>
@@ -1340,7 +1331,7 @@ const App: React.FC = () => {
                     type="button"
                     onClick={() => navigateProject('next')}
                     aria-label="Next case study"
-                    className="w-10 h-10 rounded-full bg-[#F5F5F5] hover:bg-black hover:text-white text-black flex items-center justify-center transition-colors cursor-pointer"
+                    className="w-10 h-10 rounded-full bg-[#EFEFEF] hover:bg-[#E2E2E2] text-black flex items-center justify-center transition-colors cursor-pointer"
                   >
                     <ChevronRight className="w-4 h-4" />
                   </button>
@@ -1348,7 +1339,7 @@ const App: React.FC = () => {
                     type="button"
                     onClick={() => setSelectedProject(null)}
                     aria-label="Close case study"
-                    className="w-10 h-10 rounded-full bg-black text-white flex items-center justify-center transition-transform active:scale-95 cursor-pointer ml-1"
+                    className="w-10 h-10 rounded-full bg-black hover:bg-[#282828] text-white flex items-center justify-center transition-colors cursor-pointer ml-1"
                   >
                     <X className="w-4 h-4" />
                   </button>
@@ -1357,47 +1348,59 @@ const App: React.FC = () => {
 
               {/* Modal Body */}
               <div className="grid grid-cols-1 md:grid-cols-12">
-                <div className="md:col-span-5 bg-[#F5F5F5] p-6 flex items-center">
+                <div className="md:col-span-5 bg-[#EFEFEF] p-6 flex items-center">
                   <img
                     src={selectedProject.image}
                     alt={selectedProject.title}
                     referrerPolicy="no-referrer"
-                    className="w-full aspect-[4/3] md:aspect-auto md:h-full object-cover rounded-[8px]"
+                    className="w-full aspect-[4/3] md:aspect-auto md:h-full object-cover rounded-[12px]"
                   />
                 </div>
 
-                <div className="md:col-span-7 p-6 md:p-10">
+                <div className="md:col-span-7 p-6 md:p-8">
                   <h3
                     id="case-study-title"
-                    className="text-[32px] md:text-[38px] fw-540 leading-[1.1] tracking-[-0.02em] text-black text-balance"
+                    className="font-display text-[28px] md:text-[32px] leading-[1.22] text-black text-balance"
                   >
                     {selectedProject.title}
                   </h3>
 
-                  <p className="mt-4 text-[18px] fw-320 leading-[1.45] tracking-[-0.26px] text-black">
+                  <p className="mt-4 text-[16px] font-normal leading-[24px] text-[#5E5E5E]">
                     {selectedProject.description}
                   </p>
 
-                  <div className="mt-6 pt-6 border-t border-[#EAEAEA]">
-                    <div className="font-mono text-[12px] tracking-[0.6px] uppercase text-black mb-4">
+                  <div className="mt-6 pt-6 border-t border-[#EFEFEF]">
+                    <div className="text-[12px] font-medium uppercase tracking-[0.08em] text-[#5E5E5E] mb-4">
                       Key Outcomes
                     </div>
                     <ul className="space-y-3">
                       {selectedProject.outcomes.map((outcome, i) => (
                         <li
                           key={i}
-                          className="flex items-start gap-3 text-[16px] fw-330 leading-[1.45] text-black"
+                          className="flex items-start gap-3 text-[16px] font-normal leading-[24px] text-black"
                         >
-                          <Check className="w-4 h-4 text-[#0FA958] shrink-0 mt-1" strokeWidth={2.5} />
+                          <Check className="w-4 h-4 text-black shrink-0 mt-1" strokeWidth={2.5} />
                           <span>{outcome}</span>
                         </li>
                       ))}
                     </ul>
                   </div>
 
-                  <div className="mt-8 pt-6 border-t border-[#EAEAEA] flex flex-wrap items-center justify-between gap-4">
-                    <div className="font-mono text-[12px] tracking-[0.4px] uppercase text-black">
-                      {selectedProject.stack.join(' · ')}
+                  <div className="mt-8 pt-6 border-t border-[#EFEFEF] flex flex-wrap items-center justify-between gap-4">
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                      {selectedProject.stack.map((tech) => (
+                        <span
+                          key={tech}
+                          className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#4B4B4B] whitespace-nowrap"
+                        >
+                          <TechStackIcon
+                            label={tech}
+                            variant="light"
+                            className="w-4 h-4 shrink-0"
+                          />
+                          <span>{tech}</span>
+                        </span>
+                      ))}
                     </div>
                     <button
                       type="button"
@@ -1405,7 +1408,7 @@ const App: React.FC = () => {
                         setSelectedProject(null);
                         scrollToSection('contact');
                       }}
-                      className="min-h-[44px] px-5 py-2 rounded-full bg-black text-white text-[15px] fw-480 inline-flex items-center gap-1.5 cursor-pointer"
+                      className="min-h-[44px] px-5 py-2.5 rounded-full bg-black hover:bg-[#282828] text-white text-[14px] font-medium inline-flex items-center gap-1.5 cursor-pointer transition-colors"
                     >
                       <span>Discuss this work</span>
                       <ArrowRight className="w-4 h-4" />
@@ -1417,6 +1420,33 @@ const App: React.FC = () => {
           </motion.div>
         )}
       </AnimatePresence>
+
+      {/* MAGIC UI PROGRESSIVE SCROLL BLUR (Reduced 50% height & blur intensity) */}
+      <div
+        aria-hidden="true"
+        className={`fixed top-16 inset-x-0 h-7 md:h-8 z-30 pointer-events-none transition-opacity duration-300 ${
+          showTopBlur ? 'opacity-100' : 'opacity-0'
+        }`}
+      >
+        <ProgressiveBlur
+          position="top"
+          height="100%"
+          blurLevels={[0.25, 0.5, 1, 2, 4, 6, 9, 14]}
+        />
+      </div>
+
+      <div
+        aria-hidden="true"
+        className={`fixed bottom-0 inset-x-0 h-10 md:h-12 z-30 pointer-events-none transition-opacity duration-300 ${
+          showBottomBlur ? 'opacity-100' : 'opacity-0'
+        }`}
+      >
+        <ProgressiveBlur
+          position="bottom"
+          height="100%"
+          blurLevels={[0.25, 0.5, 1, 2, 4, 6, 9, 14]}
+        />
+      </div>
     </div>
   );
 };

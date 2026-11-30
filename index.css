@@ -5,22 +5,17 @@
   --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
+  --color-primary: #000000;
+  --color-black-elevated: #282828;
+  --color-surface-pressed: #e2e2e2;
   --color-canvas: #ffffff;
-  --color-inverse-canvas: #000000;
-  --color-surface-soft: #f5f5f5;
-  --color-hairline: #d9d9d9;
-  --color-hairline-soft: #eaeaea;
+  --color-canvas-soft: #efefef;
+  --color-canvas-softer: #f3f3f3;
   --color-ink: #000000;
-  --color-inverse-ink: #ffffff;
-  --color-block-lime: #d4f765;
-  --color-block-lilac: #d9c2ff;
-  --color-block-cream: #f7f3e8;
-  --color-block-mint: #b8f2d6;
-  --color-block-pink: #ffc6e3;
-  --color-block-coral: #ff9d7e;
-  --color-block-navy: #141436;
-  --color-accent-magenta: #e11d84;
-  --color-semantic-success: #0fa958;
+  --color-body: #5e5e5e;
+  --color-hairline-mid: #4b4b4b;
+  --color-mute: #afafaf;
+  --color-on-dark: #ffffff;
 }
 
 :root {
@@ -36,35 +31,20 @@ html {
 
 body {
   font-family: "Inter", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
-  font-weight: 330;
+  font-weight: 400;
   background-color: #ffffff;
   color: #000000;
-  overflow-x: hidden;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Fine variable weight utilities mirroring figmaSans weight modulation */
-.fw-320 {
-  font-weight: 320;
-}
-.fw-330 {
-  font-weight: 330;
-}
-.fw-340 {
-  font-weight: 340;
-}
-.fw-450 {
-  font-weight: 450;
-}
-.fw-480 {
-  font-weight: 480;
-}
-.fw-540 {
-  font-weight: 540;
-}
-.fw-700 {
+/* Geometric display face treatment (Inter 700 + ss01, neutral tracking) */
+.font-display {
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
   font-weight: 700;
+  font-feature-settings: "ss01" 1, "kern" 1;
+  letter-spacing: 0;
 }
 
 .tabular-nums {
@@ -86,6 +66,95 @@ body {
 
 .animate-marquee {
   animation: marquee-scroll 34s linear infinite;
+}
+
+.magic-card {
+  --glow-x: 50%;
+  --glow-y: 50%;
+  --glow-intensity: 0;
+  --glow-radius: 260px;
+  --glow-color: 255, 255, 255;
+}
+
+.magic-card--border-glow::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 1.5px;
+  background: radial-gradient(
+    var(--glow-radius) circle at var(--glow-x) var(--glow-y),
+    rgba(var(--glow-color), calc(var(--glow-intensity) * 0.9)) 0%,
+    rgba(var(--glow-color), calc(var(--glow-intensity) * 0.4)) 32%,
+    transparent 62%
+  );
+  border-radius: inherit;
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 3;
+  transition: opacity 0.25s ease;
+}
+
+.magic-card--border-glow:hover {
+  box-shadow:
+    0 6px 24px rgba(0, 0, 0, 0.5),
+    0 0 24px rgba(var(--glow-color), 0.14);
+}
+
+@layer components {
+  .scroll-stack {
+    position: relative;
+    width: 100%;
+  }
+
+  .scroll-stack--contained {
+    height: 100%;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  .scroll-stack__inner {
+    position: relative;
+    padding-inline: 0;
+  }
+
+  .scroll-stack__slot {
+    position: sticky;
+  }
+
+  .scroll-stack-card {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 20rem;
+    padding: 1.5rem;
+    border-radius: 16px;
+    background: #ffffff;
+    color: #000000;
+    box-shadow:
+      0 0 0 1px rgb(0 0 0 / 0.08),
+      0 -12px 36px -16px rgb(0 0 0 / 0.35),
+      0 20px 44px -24px rgb(0 0 0 / 0.45);
+    transform-origin: 50% 0;
+    will-change: transform;
+  }
+
+  @media (min-width: 768px) {
+    .scroll-stack-card {
+      padding: 2rem;
+    }
+  }
+
+  .scroll-stack-card__shade {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: #000000;
+    opacity: var(--scroll-stack-dim, 0);
+    pointer-events: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
