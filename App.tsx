@@ -43,14 +43,14 @@ const PROJECTS: Project[] = [
     year: 'Nov 2022 – Present',
     image: ecommerceScaleImg,
     summary:
-      'Full-stack web applications and high-availability AWS microservices across 36+ countries and 22 business lines, impacting 100M+ customers.',
+      'Frontend applications and Tier-1/2 AWS microservices across 36+ countries and 22 business lines, impacting 100M+ customers.',
     description:
-      "Engineered global-scale frontend applications and mission-critical AWS backend services for Amazon's Concessions business. Led 20+ feature launches, legacy and strict TypeScript migrations, latency optimizations, and end-to-end telemetry for DAG-based backend workflows.",
+      "Engineered global-scale frontend applications and high-availability Tier-1/2 backend services for Amazon's Concessions business. Led 20+ feature launches, legacy and strict TypeScript migrations, latency optimizations, and end-to-end telemetry for DAG-based backend workflows.",
     stack: ['ReactJS', 'TypeScript', 'Java', 'AWS Lambda', 'DynamoDB', 'Amazon S3'],
     outcomes: [
       'Impacted 100M+ customers across 36+ countries and 22 business lines',
       'Led 20+ feature launches, legacy migrations, typestrict migrations, and latency gains',
-      'Architected mission-critical AWS services with Java, AWS Lambda, DynamoDB, S3, and end-to-end DAG telemetry',
+      'Designed Tier-1/2 services with Java, AWS Lambda, DynamoDB, S3, and end-to-end DAG telemetry',
     ],
   },
   {
@@ -125,7 +125,7 @@ interface Experience {
 const EXPERIENCE: Experience[] = [
   {
     company: 'Amazon',
-    role: 'FullStack Engineer',
+    role: 'Frontend Engineer II',
     period: 'November 2022 – Present',
     location: 'Hyderabad, India',
     highlights: [
@@ -139,7 +139,7 @@ const EXPERIENCE: Experience[] = [
       },
       {
         label: 'Backend Engineering',
-        text: 'Designed mission-critical, high-availability AWS services using Java, AWS Lambda, DynamoDB, and S3 for high-volume customer service transactions and introduced end-to-end telemetry for DAG-based backend design.',
+        text: 'Designed high-availability Tier-1/2 services using Java, AWS Lambda, DynamoDB, and S3 for high-volume customer service transactions and introduced end-to-end telemetry for DAG-based backend design.',
       },
       {
         label: 'AI Engineering & Productivity',
@@ -216,13 +216,13 @@ const PILLARS: Pillar[] = [
     id: 'backend',
     index: '02',
     label: 'Backend & AWS',
-    title: 'High-availability AWS microservices & DAG telemetry.',
+    title: 'High-availability Tier-1/2 microservices & DAG telemetry.',
     tagline: 'Java, Node.js, GraphQL, AWS Lambda, DynamoDB & S3.',
     detail:
       'Beyond the browser, I design and operate resilient serverless and Java microservices powering high-volume customer service transactions across 36+ countries and 22 business lines.',
     stack: ['Java', 'Node.js', 'GraphQL', 'AWS Lambda', 'Serverless Architecture'],
     practices: [
-      'Java, Node.js, GraphQL, and REST APIs for distributed AWS services',
+      'Java, Node.js, GraphQL, and REST APIs for Tier-1/2 distributed services',
       'Serverless AWS architecture with AWS Lambda, DynamoDB, and Amazon S3',
       'End-to-end telemetry across DAG-based backend orchestration workflows',
     ],
@@ -287,7 +287,7 @@ const MARQUEE_ITEMS = [
   'Amazon Concessions',
   '36+ Countries',
   '100M+ Customers',
-  'Mission-Critical AWS Services',
+  'Tier-1/2 AWS Services',
   'Verizon E-Commerce',
   '+20% Conversion Lift',
   'React & TypeScript',
@@ -501,7 +501,7 @@ const App: React.FC = () => {
               {/* Left Editorial Column */}
               <div className="lg:col-span-7">
                 <p className="text-[12px] font-medium uppercase tracking-[0.08em] text-[#5E5E5E] mb-4">
-                  FULLSTACK ENGINEER · AMAZON · HYDERABAD
+                  FRONTEND ENGINEER II · AMAZON · HYDERABAD
                 </p>
 
                 <h1 className="font-display text-[36px] sm:text-[44px] lg:text-[52px] leading-[1.23] text-black text-balance">
@@ -509,7 +509,7 @@ const App: React.FC = () => {
                 </h1>
 
                 <p className="mt-5 text-[18px] font-normal leading-[26px] text-[#5E5E5E] max-w-xl">
-                  FullStack Engineer at Amazon building Concessions web apps and mission-critical AWS microservices across 36+ countries—impacting 100M+ customers while spearheading custom agents and spec-driven workflows.
+                  Frontend Engineer II at Amazon building Concessions web apps and Tier-1/2 AWS microservices across 36+ countries—impacting 100M+ customers while spearheading custom agents and spec-driven workflows.
                 </p>
 
                 <div className="mt-8 flex flex-wrap items-center gap-3">
@@ -543,7 +543,7 @@ const App: React.FC = () => {
                     },
                     {
                       label: 'AWS Microservices',
-                      title: 'Serverless DAG',
+                      title: 'Tier-1/2 DAG',
                       description: 'Java, Lambda, DynamoDB & S3',
                     },
                     {
@@ -700,7 +700,7 @@ const App: React.FC = () => {
                     >
                       <TechStackIcon
                         label={tech}
-                        variant="light"
+                        variant="grayscale"
                         className="w-[18px] h-[18px] shrink-0"
                       />
                       <span>{tech}</span>
@@ -906,7 +906,7 @@ const App: React.FC = () => {
                           >
                             <TechStackIcon
                               label={item}
-                              variant="light"
+                              variant="grayscale"
                               className="w-[18px] h-[18px] shrink-0"
                             />
                             <span>{item}</span>
@@ -953,10 +953,10 @@ const App: React.FC = () => {
                         Current Role
                       </div>
                       <div className="mt-1 font-display text-[20px] leading-[28px] text-black">
-                        FullStack Engineer — Amazon
+                        Frontend Engineer II — Amazon
                       </div>
                       <div className="text-[14px] font-normal leading-[20px] text-[#5E5E5E]">
-                        Hyderabad · Concessions &amp; AWS Microservices
+                        Hyderabad · Concessions &amp; Tier-1/2 Services
                       </div>
                     </div>
 
@@ -1185,7 +1185,7 @@ const App: React.FC = () => {
                 Deepak Moses
               </div>
               <p className="mt-3 text-[14px] font-normal leading-[20px] text-[#AFAFAF]">
-                FullStack Engineer at Amazon. Engineering global web apps, AWS microservices, and automated developer workflows.
+                Frontend Engineer II at Amazon. Engineering global web apps, AWS microservices, and automated developer workflows.
               </p>
             </div>
 
@@ -1395,7 +1395,7 @@ const App: React.FC = () => {
                         >
                           <TechStackIcon
                             label={tech}
-                            variant="light"
+                            variant="grayscale"
                             className="w-4 h-4 shrink-0"
                           />
                           <span>{tech}</span>
@@ -1421,30 +1421,30 @@ const App: React.FC = () => {
         )}
       </AnimatePresence>
 
-      {/* MAGIC UI PROGRESSIVE SCROLL BLUR (Reduced 50% height & blur intensity) */}
+      {/* MAGIC UI PROGRESSIVE SCROLL BLUR (Top under header & Bottom viewport edge) */}
       <div
         aria-hidden="true"
-        className={`fixed top-16 inset-x-0 h-7 md:h-8 z-30 pointer-events-none transition-opacity duration-300 ${
+        className={`fixed top-16 inset-x-0 h-14 md:h-16 z-30 pointer-events-none transition-opacity duration-300 ${
           showTopBlur ? 'opacity-100' : 'opacity-0'
         }`}
       >
         <ProgressiveBlur
           position="top"
           height="100%"
-          blurLevels={[0.25, 0.5, 1, 2, 4, 6, 9, 14]}
+          blurLevels={[0.5, 1, 2, 4, 8, 12, 18, 28]}
         />
       </div>
 
       <div
         aria-hidden="true"
-        className={`fixed bottom-0 inset-x-0 h-10 md:h-12 z-30 pointer-events-none transition-opacity duration-300 ${
+        className={`fixed bottom-0 inset-x-0 h-20 md:h-24 z-30 pointer-events-none transition-opacity duration-300 ${
           showBottomBlur ? 'opacity-100' : 'opacity-0'
         }`}
       >
         <ProgressiveBlur
           position="bottom"
           height="100%"
-          blurLevels={[0.25, 0.5, 1, 2, 4, 6, 9, 14]}
+          blurLevels={[0.5, 1, 2, 4, 8, 12, 18, 28]}
         />
       </div>
     </div>
