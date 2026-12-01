@@ -67,7 +67,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, onClick }) => {
                   key={tech}
                   className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#4B4B4B] whitespace-nowrap"
                 >
-                  <TechStackIcon label={tech} variant="grayscale" className="w-3.5 h-3.5 shrink-0" />
+                  <TechStackIcon label={tech} variant="light" className="w-3.5 h-3.5 shrink-0" />
                   <span>{tech}</span>
                 </span>
               ))}

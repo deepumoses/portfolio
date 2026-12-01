@@ -40,7 +40,7 @@ export interface StaggeredMenuProps {
 
 export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
   position = 'right',
-  colors = ['#EFEFEF', '#000000'],
+  colors = ['#000000', '#4B4B4B', '#CFCFCF'],
   items = [],
   socialItems = [],
   displaySocials = true,
@@ -62,7 +62,6 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
 
   const panelRef = useRef<HTMLElement | null>(null);
   const preLayersRef = useRef<HTMLDivElement | null>(null);
-  const preLayerElsRef = useRef<HTMLElement[]>([]);
   const scrimRef = useRef<HTMLDivElement | null>(null);
 
   const plusHRef = useRef<HTMLSpanElement | null>(null);
@@ -80,17 +79,23 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
   const scrimTweenRef = useRef<gsap.core.Tween | null>(null);
 
   const toggleBtnRef = useRef<HTMLButtonElement | null>(null);
-  const busyRef = useRef(false);
-  const itemEntranceTweenRef = useRef<gsap.core.Tween | null>(null);
+
+  const prelayerColors =
+    colors && colors.length ? colors.slice(0, 4) : ['#000000', '#4B4B4B', '#CFCFCF'];
+  const prelayerKey = prelayerColors.join('|');
 
   const prefersReducedMotion = () =>
     typeof window !== 'undefined' &&
     window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  const getPreLayers = () =>
+    preLayersRef.current
+      ? (Array.from(preLayersRef.current.querySelectorAll('.sm-prelayer')) as HTMLElement[])
+      : [];
+
   useLayoutEffect(() => {
     const ctx = gsap.context(() => {
       const panel = panelRef.current;
-      const preContainer = preLayersRef.current;
       const plusH = plusHRef.current;
       const plusV = plusVRef.current;
       const icon = iconRef.current;
@@ -99,12 +104,7 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
 
       if (!panel || !plusH || !plusV || !icon || !textInner) return;
 
-      let preLayers: HTMLElement[] = [];
-      if (preContainer) {
-        preLayers = Array.from(preContainer.querySelectorAll('.sm-prelayer')) as HTMLElement[];
-      }
-      preLayerElsRef.current = preLayers;
-
+      const preLayers = getPreLayers();
       const offscreen = position === 'left' ? -100 : 100;
       gsap.set([panel, ...preLayers], { xPercent: offscreen });
       if (scrim) gsap.set(scrim, { opacity: 0, pointerEvents: 'none' });
@@ -119,11 +119,11 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
       }
     });
     return () => ctx.revert();
-  }, [menuButtonColor, position]);
+  }, [menuButtonColor, position, prelayerKey]);
 
   const buildOpenTimeline = useCallback(() => {
     const panel = panelRef.current;
-    const layers = preLayerElsRef.current;
+    const layers = getPreLayers();
     if (!panel) return null;
 
     openTlRef.current?.kill();
@@ -131,7 +131,6 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
       closeTweenRef.current.kill();
       closeTweenRef.current = null;
     }
-    itemEntranceTweenRef.current?.kill();
 
     const reduced = prefersReducedMotion();
     const itemEls = Array.from(panel.querySelectorAll('.sm-panel-itemLabel')) as HTMLElement[];
@@ -139,17 +138,23 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
     const socialTitle = panel.querySelector('.sm-socials-title') as HTMLElement | null;
     const socialLinks = Array.from(panel.querySelectorAll('.sm-socials-link')) as HTMLElement[];
 
-    const layerStates = layers.map((el) => ({
-      el,
-      start: Number(gsap.getProperty(el, 'xPercent')),
-    }));
-    const panelStart = Number(gsap.getProperty(panel, 'xPercent'));
+    const offscreen = position === 'left' ? -100 : 100;
+    const layerStates = layers.map((el) => {
+      const current = Number(gsap.getProperty(el, 'xPercent'));
+      return { el, start: Number.isFinite(current) ? current : offscreen };
+    });
+    const rawPanelStart = Number(gsap.getProperty(panel, 'xPercent'));
+    const panelStart = Number.isFinite(rawPanelStart) ? rawPanelStart : offscreen;
 
     if (itemEls.length) {
-      gsap.set(itemEls, { yPercent: reduced ? 0 : 140, rotate: reduced ? 0 : 10 });
+      gsap.set(itemEls, {
+        yPercent: reduced ? 0 : 140,
+        rotate: reduced ? 0 : 10,
+        opacity: reduced ? 1 : 0,
+      });
     }
     if (numberEls.length) {
-      gsap.set(numberEls, { opacity: reduced ? 1 : 0 });
+      gsap.set(numberEls, { y: reduced ? 0 : 10, opacity: reduced ? 1 : 0 });
     }
     if (socialTitle) {
       gsap.set(socialTitle, { opacity: reduced ? 1 : 0 });
@@ -159,6 +164,7 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
     }
 
     const tl = gsap.timeline({ paused: true });
+    const layerStep = 0.095;
 
     layerStates.forEach((ls, i) => {
       tl.fromTo(
@@ -166,16 +172,16 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
         { xPercent: ls.start },
         {
           xPercent: 0,
-          duration: reduced ? 0.01 : 0.5,
+          duration: reduced ? 0.01 : 0.55,
           ease: 'power4.out',
         },
-        reduced ? 0 : i * 0.07
+        reduced ? 0 : i * layerStep
       );
     });
 
-    const lastTime = layerStates.length ? (layerStates.length - 1) * 0.07 : 0;
-    const panelInsertTime = reduced ? 0 : lastTime + (layerStates.length ? 0.08 : 0);
-    const panelDuration = reduced ? 0.01 : 0.65;
+    const lastTime = layerStates.length ? (layerStates.length - 1) * layerStep : 0;
+    const panelInsertTime = reduced ? 0 : lastTime + (layerStates.length ? 0.11 : 0);
+    const panelDuration = reduced ? 0.01 : 0.68;
 
     tl.fromTo(
       panel,
@@ -185,15 +191,16 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
     );
 
     if (itemEls.length) {
-      const itemsStart = reduced ? 0 : panelInsertTime + panelDuration * 0.15;
+      const itemsStart = reduced ? 0 : panelInsertTime + panelDuration * 0.28;
       tl.to(
         itemEls,
         {
           yPercent: 0,
           rotate: 0,
-          duration: reduced ? 0.01 : 0.95,
+          opacity: 1,
+          duration: reduced ? 0.01 : 0.9,
           ease: 'power4.out',
-          stagger: { each: reduced ? 0 : 0.09, from: 'start' },
+          stagger: { each: reduced ? 0 : 0.095, from: 'start' },
         },
         itemsStart
       );
@@ -202,18 +209,19 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
         tl.to(
           numberEls,
           {
+            y: 0,
+            opacity: 1,
             duration: reduced ? 0.01 : 0.55,
             ease: 'power2.out',
-            opacity: 1,
-            stagger: { each: reduced ? 0 : 0.08, from: 'start' },
+            stagger: { each: reduced ? 0 : 0.09, from: 'start' },
           },
-          reduced ? 0 : itemsStart + 0.12
+          reduced ? 0 : itemsStart + 0.14
         );
       }
     }
 
     if (socialTitle || socialLinks.length) {
-      const socialsStart = reduced ? 0 : panelInsertTime + panelDuration * 0.4;
+      const socialsStart = reduced ? 0 : panelInsertTime + panelDuration * 0.48;
       if (socialTitle) {
         tl.to(
           socialTitle,
@@ -234,18 +242,16 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
               gsap.set(socialLinks, { clearProps: 'opacity,transform' });
             },
           },
-          reduced ? 0 : socialsStart + 0.04
+          reduced ? 0 : socialsStart + 0.05
         );
       }
     }
 
     openTlRef.current = tl;
     return tl;
-  }, []);
+  }, [position]);
 
   const playOpen = useCallback(() => {
-    if (busyRef.current) return;
-    busyRef.current = true;
     const reduced = prefersReducedMotion();
 
     if (scrimRef.current) {
@@ -260,22 +266,16 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
 
     const tl = buildOpenTimeline();
     if (tl) {
-      tl.eventCallback('onComplete', () => {
-        busyRef.current = false;
-      });
       tl.play(0);
-    } else {
-      busyRef.current = false;
     }
   }, [buildOpenTimeline]);
 
   const playClose = useCallback(() => {
     openTlRef.current?.kill();
     openTlRef.current = null;
-    itemEntranceTweenRef.current?.kill();
 
     const panel = panelRef.current;
-    const layers = preLayerElsRef.current;
+    const layers = getPreLayers();
     if (!panel) return;
 
     const reduced = prefersReducedMotion();
@@ -284,7 +284,7 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
       scrimTweenRef.current?.kill();
       scrimTweenRef.current = gsap.to(scrimRef.current, {
         opacity: 0,
-        duration: reduced ? 0.01 : 0.25,
+        duration: reduced ? 0.01 : 0.28,
         ease: 'power2.in',
         onComplete: () => {
           if (scrimRef.current) {
@@ -300,19 +300,19 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
 
     closeTweenRef.current = gsap.to(all, {
       xPercent: offscreen,
-      duration: reduced ? 0.01 : 0.32,
+      duration: reduced ? 0.01 : 0.36,
       ease: 'power3.in',
+      stagger: reduced ? 0 : { each: 0.045, from: 'end' },
       overwrite: 'auto',
       onComplete: () => {
         const itemEls = Array.from(panel.querySelectorAll('.sm-panel-itemLabel')) as HTMLElement[];
-        if (itemEls.length) gsap.set(itemEls, { yPercent: 140, rotate: 10 });
+        if (itemEls.length) gsap.set(itemEls, { yPercent: 140, rotate: 10, opacity: 0 });
         const numberEls = Array.from(panel.querySelectorAll('.sm-panel-itemNum')) as HTMLElement[];
-        if (numberEls.length) gsap.set(numberEls, { opacity: 0 });
+        if (numberEls.length) gsap.set(numberEls, { y: 10, opacity: 0 });
         const socialTitle = panel.querySelector('.sm-socials-title') as HTMLElement | null;
         const socialLinks = Array.from(panel.querySelectorAll('.sm-socials-link')) as HTMLElement[];
         if (socialTitle) gsap.set(socialTitle, { opacity: 0 });
         if (socialLinks.length) gsap.set(socialLinks, { y: 25, opacity: 0 });
-        busyRef.current = false;
       },
     });
   }, [position]);
@@ -451,17 +451,6 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
       document.removeEventListener('mousedown', handleClickOutside);
     };
   }, [open, closeOnClickAway, closeMenu]);
-
-  // Keep up to 2 distinct prelayers matching React Bits behavior
-  const prelayerColors = (() => {
-    const raw = colors && colors.length ? colors.slice(0, 4) : ['#EFEFEF', '#000000'];
-    const arr = [...raw];
-    if (arr.length >= 3) {
-      const mid = Math.floor(arr.length / 2);
-      arr.splice(mid, 1);
-    }
-    return arr;
-  })();
 
   const sideClass = position === 'left' ? 'left-0' : 'right-0';
 
@@ -631,7 +620,7 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
                         target={isExternal ? '_blank' : undefined}
                         rel={isExternal ? 'noopener noreferrer' : undefined}
                         tabIndex={open ? 0 : -1}
-                        className="sm-socials-link inline-block text-[16px] font-medium text-black transition-all duration-200 group-hover/socials:opacity-35 hover:!opacity-100 hover:text-black focus-visible:!opacity-100 focus:outline-none"
+                        className="sm-socials-link inline-block text-[16px] font-medium text-black transition-[opacity,color] duration-200 group-hover/socials:opacity-35 hover:!opacity-100 hover:text-black focus-visible:!opacity-100 focus:outline-none"
                       >
                         {social.label}
                       </a>

@@ -463,7 +463,7 @@ const App: React.FC = () => {
         menuButtonColor="#000000"
         openMenuButtonColor="#000000"
         changeMenuColorOnOpen={true}
-        colors={['#EFEFEF', '#000000']}
+        colors={['#000000', '#4B4B4B', '#CFCFCF']}
         accentColor="#5E5E5E"
         isFixed={true}
         closeOnClickAway={true}
@@ -700,7 +700,7 @@ const App: React.FC = () => {
                     >
                       <TechStackIcon
                         label={tech}
-                        variant="grayscale"
+                        variant="light"
                         className="w-[18px] h-[18px] shrink-0"
                       />
                       <span>{tech}</span>
@@ -906,7 +906,7 @@ const App: React.FC = () => {
                           >
                             <TechStackIcon
                               label={item}
-                              variant="grayscale"
+                              variant="light"
                               className="w-[18px] h-[18px] shrink-0"
                             />
                             <span>{item}</span>
@@ -1395,7 +1395,7 @@ const App: React.FC = () => {
                         >
                           <TechStackIcon
                             label={tech}
-                            variant="grayscale"
+                            variant="light"
                             className="w-4 h-4 shrink-0"
                           />
                           <span>{tech}</span>

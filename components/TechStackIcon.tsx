@@ -91,7 +91,7 @@ export interface TechStackIconProps {
 
 export const TechStackIcon = ({
   label,
-  variant = 'grayscale',
+  variant = 'light',
   className = 'w-4 h-4 shrink-0',
 }: TechStackIconProps) => {
   const src = getIconDataUri(label, variant);
